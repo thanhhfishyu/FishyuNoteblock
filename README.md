@@ -2,6 +2,10 @@
 
 Dùng và trải nghiệm ngay tại: https://thanhhfishyu.github.io/FishyuNoteblock
 
+<img width="1007" height="913" alt="Screenshot 2026-11-30 233903" src="https://github.com/user-attachments/assets/5fe2f42c-7abb-458a-9c85-cded99054d09" />
+<img width="526" height="717" alt="Screenshot 2026-11-30 233919" src="https://github.com/user-attachments/assets/a401f07a-68f7-41ab-9513-0a8c33d289b5" />
+
+
 Biến file **MIDI** (`.mid`) hoặc **Open Note Block Studio** (`.nbs`) thành mạch note block + redstone cho Minecraft Java, xuất ra:
 
 - **`.litematic`** cho Litematica
