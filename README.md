@@ -1,5 +1,7 @@
 # Note Block Song Builder
 
+Dùng và trải nghiệm ngay tại: https://thanhhfishyu.github.io/FishyuNoteblock
+
 Biến file **MIDI** (`.mid`) hoặc **Open Note Block Studio** (`.nbs`) thành mạch note block + redstone cho Minecraft Java, xuất ra:
 
 - **`.litematic`** cho Litematica
