@@ -2,6 +2,7 @@
 
 // ------------------------------------------------------------------ MIDI writer
 const vlq = (v) => {
+  if (!(v >= 0)) throw new Error('negative MIDI delta');
   const out = [v & 0x7f];
   while ((v >>= 7)) out.unshift((v & 0x7f) | 0x80);
   return out;

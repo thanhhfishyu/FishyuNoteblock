@@ -98,11 +98,19 @@
     <h2><span class="step">2</span> Cân bằng nốt & nhạc cụ</h2>
     <div class="row" style="margin-bottom:12px">
       <label class="f"><span>Tốc độ bài (%)</span>
-        <span class="row" style="gap:8px"><input type="range" id="tempo" min="25" max="200" step="1" value="100"><input type="number" id="tempoN" min="25" max="200" value="100"></span>
+        <span class="row" style="gap:8px"><input type="range" id="tempo" min="25" max="200" step="1" value="100"><input type="number" id="tempoN" min="10" max="400" step="any" value="100"></span>
+      </label>
+      <label class="f tpsOnly"><span>Tick/giây khi phát</span>
+        <span class="row" style="gap:8px"><input type="number" id="tps" min="1" max="40" step="any" value="10">
+          <span class="seg"><button id="tpsOrig" type="button">Gốc</button><button id="tps10" type="button">10</button><button id="tps20" type="button">20</button></span></span>
+      </label>
+      <label class="f midiGrid"><span>Căn nốt vào lưới</span>
+        <select id="quant"><option value="0">Không (giữ nguyên thời điểm)</option><option value="1">Có (kéo nốt về vạch lưới gần nhất)</option></select>
       </label>
       <label class="f"><span>Dịch tông (nửa cung)</span><input type="number" id="transpose" min="-24" max="24" value="0"></label>
       <button id="autoBal" title="Tính lại quãng tám tốt nhất cho từng track">Tự cân bằng lại</button>
     </div>
+    <div id="speedInfo" class="small" style="margin-bottom:10px"></div>
     <div class="muted small" style="margin-bottom:8px">Minecraft chơi theo nhịp 0,1 giây, mỗi nhạc cụ chỉ có 2 quãng tám. App tự chọn nhạc cụ, quãng tám và khối đặt dưới note block; bạn có thể chỉnh từng track bên dưới.</div>
     <div style="overflow-x:auto"><table id="parts"></table></div>
   </section>
@@ -236,8 +244,10 @@
     if (!n) { $('status').innerHTML = '<span style="color:var(--bad)">File không có nốt nhạc nào.</span>'; return; }
     $('status').innerHTML = `Đã mở <b>${esc(f.name)}</b>: ${song.parts.length} track, ${n} nốt${song.kind === 'nbs' ? `, tempo NBS ${song.tempo} tick/giây` : ''}.`;
     ['balanceCard', 'layoutCard', 'resultCard', 'infoRow'].forEach((id) => $(id).classList.remove('hidden'));
+    $('quant').value = '0';
+    renderSpeedInfo();
     renderParts();
-    recompute();
+    setSpeed(100);
   }
 
   // ------------------------------------------------ parts table
@@ -282,8 +292,53 @@
   });
   $('autoBal').onclick = () => { song.parts.forEach((p) => { if (p.kind === 'midi' && INST[p.instrument]) p.octave = NB.bestOctave(p, p.instrument); else p.octave = 0; }); renderParts(); recompute(); };
 
-  $('tempo').oninput = () => { $('tempoN').value = $('tempo').value; recompute(); };
-  $('tempoN').onchange = () => { $('tempo').value = $('tempoN').value; recompute(); };
+  // ------------------------------------------------ speed: % of original, or song ticks per second
+  // speedPct is the single source of truth; the slider, % box and tick/s box are views of it.
+  let speedPct = 100;
+  const fmt = (v, d = 2) => String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ',');
+  const origTps = () => (song && song.timing && song.timing.tps) || 0;
+  function setSpeed(pct, from) {
+    speedPct = Math.max(10, Math.min(400, pct || 100));
+    if (from !== 'slider') $('tempo').value = Math.round(speedPct);
+    if (from !== 'pct') $('tempoN').value = Math.round(speedPct * 100) / 100;
+    if (from !== 'tps' && origTps()) $('tps').value = Math.round(origTps() * speedPct / 100 * 1000) / 1000;
+    const cur = origTps() * speedPct / 100;
+    $('tpsOrig').classList.toggle('on', Math.abs(speedPct - 100) < 1e-6);
+    $('tps10').classList.toggle('on', Math.abs(cur - 10) < 1e-6);
+    $('tps20').classList.toggle('on', Math.abs(cur - 20) < 1e-6);
+    recompute();
+  }
+  const setTps = (v) => { if (origTps() && v > 0) setSpeed(v / origTps() * 100, 'tps'); };
+  $('tempo').oninput = () => setSpeed(+$('tempo').value, 'slider');
+  $('tempoN').onchange = () => setSpeed(+$('tempoN').value, 'pct');
+  $('tps').onchange = () => setTps(+$('tps').value);
+  $('tpsOrig').onclick = () => setSpeed(100);
+  $('tps10').onclick = () => { $('tps').value = 10; setTps(10); };
+  $('tps20').onclick = () => { $('tps').value = 20; setTps(20); };
+  $('quant').onchange = recompute;
+  function renderSpeedInfo() {
+    const tm = song.timing || {};
+    document.querySelectorAll('.tpsOnly').forEach((el) => el.classList.toggle('hidden', !tm.tps));
+    document.querySelectorAll('.midiGrid').forEach((el) => el.classList.toggle('hidden', tm.source !== 'midi'));
+    $('tpsOrig').textContent = tm.tps ? `Gốc (${fmt(tm.tps)})` : 'Gốc';
+    let src = '';
+    if (tm.source === 'nbs') src = `Nhịp gốc trong file NBS: <b>${fmt(tm.tps)} tick/giây</b>.`;
+    else if (tm.source === 'midi') {
+      src = `Nhịp gốc của MIDI: <b>${fmt(tm.bpm, 1)} BPM</b>${tm.changes ? ` (có ${tm.changes} lần đổi tempo)` : ''}, lưới nhỏ nhất là <b>${tm.gridName}</b>` +
+        ` → <b>${fmt(tm.tps)} tick/giây</b>` + (tm.fit < 0.98 ? ` <span class="badge warn">chỉ ${Math.round(tm.fit * 100)}% nốt nằm đúng lưới</span>` : '') + '.';
+    } else src = 'File MIDI này tính giờ theo SMPTE nên không có lưới nhịp, chỉ chỉnh được theo %.';
+    $('speedInfo').innerHTML = `<div>${src}</div><div class="muted">Mạch redstone phát <b>10 tick/giây</b> (1 tick redstone = 0,1 giây). ` +
+      `Chọn <b>10</b> để mỗi tick của bài khớp đúng 1 tick redstone; chọn <b>20</b> để bài nhanh gấp đôi, khi đó nốt nằm ở tick lẻ sẽ bị làm tròn.</div><div id="speedFit" style="margin-top:4px"></div>`;
+  }
+  function renderSpeedFit(b) {
+    const el = $('speedFit'); if (!el) return;
+    const tps = origTps() ? ` (đang phát ${fmt(origTps() * speedPct / 100)} tick/giây)` : '';
+    if (!b.offTick) { el.innerHTML = `<span class="badge ok">✓ Mọi nốt rơi đúng tick redstone${tps}</span>` + (b.merged ? ` <span class="badge">${b.merged} nốt trùng bị gộp</span>` : ''); return; }
+    el.innerHTML = `<span class="badge warn">${b.offTick}/${b.totalNotes} nốt không rơi đúng tick redstone${tps}, bị làm tròn lệch tối đa ${fmt(b.maxOff * 1000, 0)} ms</span>` +
+      (b.merged ? ` <span class="badge">${b.merged} nốt trùng bị gộp</span>` : '') +
+      (song.timing && song.timing.tps && Math.abs(origTps() * speedPct / 100 - 10) > 1e-6 ? ' <span class="muted">Thử chọn 10 tick/giây.</span>' : '') +
+      (song.timing && song.timing.source === 'midi' && $('quant').value === '0' ? ' <span class="muted">Hoặc bật "Căn nốt vào lưới".</span>' : '');
+  }
   ['transpose', 'lanes', 'top', 'stack', 'mode', 'maxX', 'maxZ', 'maxY', 'ver'].forEach((id) => { $(id).onchange = recompute; });
   const syncMode = () => document.querySelectorAll('.limitOnly').forEach((el) => el.classList.toggle('hidden', $('mode').value !== 'limit'));
   $('mode').addEventListener('change', syncMode); syncMode();
@@ -295,12 +350,14 @@
   function compute() {
     if (!song) return;
     const key = JSON.stringify([song.parts.map((p) => [p.enabled, p.instrument, p.octave, p.rangeMode]),
-      ...['tempoN', 'transpose', 'lanes', 'top', 'stack', 'mode', 'maxX', 'maxZ', 'maxY'].map((id) => $(id).value)]);
+      speedPct, ...['quant', 'transpose', 'lanes', 'top', 'stack', 'mode', 'maxX', 'maxZ', 'maxY'].map((id) => $(id).value)]);
     if (key === lastKey && result) return;
     lastKey = key;
     stop();
-    const tempo = Math.max(10, Math.min(400, +$('tempoN').value || 100));
-    const { slots, folded, swapped, totalNotes } = NB.buildSlots(song, { tempo, transpose: +$('transpose').value || 0 });
+    const tempo = speedPct;
+    const built = NB.buildSlots(song, { tempo, transpose: +$('transpose').value || 0, quantize: $('quant').value === '1' });
+    const { slots, folded, swapped, totalNotes } = built;
+    renderSpeedFit(built);
     if (!slots.length) { $('stats').innerHTML = '<div class="muted">Chưa có nốt nào được bật.</div>'; result = null; draw(); return; }
     const top = $('top').value === '1';
     let lanes = $('lanes').value;
