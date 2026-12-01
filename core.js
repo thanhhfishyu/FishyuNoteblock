@@ -2,28 +2,32 @@
 (function (root) {
   'use strict';
 
+  // UI language: 'vi' or 'en'. L(vi, en) picks the text for the current language.
+  let lang = 'vi';
+  const L = (vi, en) => (lang === 'en' ? en : vi);
+
   // ---------------------------------------------------------------- instruments
   const INST_ORDER = ['harp', 'bass', 'basedrum', 'snare', 'hat', 'guitar', 'flute', 'bell', 'chime',
     'xylophone', 'iron_xylophone', 'cow_bell', 'didgeridoo', 'bit', 'banjo', 'pling'];
 
   // low = MIDI pitch played at 0 clicks. cond = block can be powered (so it can sit under a "top" note block).
   const INST = {
-    harp:           { vi: 'Harp / Piano',   block: 'minecraft:dirt',          low: 54, cond: true,  color: '#8d6e4a' },
-    bass:           { vi: 'Bass',           block: 'minecraft:oak_planks',    low: 30, cond: true,  color: '#b8945f' },
-    basedrum:       { vi: 'Trống bass',     block: 'minecraft:stone',         low: 54, cond: true,  color: '#8a8a8a', perc: true },
-    snare:          { vi: 'Trống snare',    block: 'minecraft:sand',          low: 54, cond: true,  color: '#e3d59b', perc: true, gravity: true },
-    hat:            { vi: 'Hi-hat (click)', block: 'minecraft:glass',         low: 54, cond: false, color: '#bfe6f5', perc: true },
-    guitar:         { vi: 'Guitar',         block: 'minecraft:white_wool',    low: 42, cond: true,  color: '#f2f2f2' },
-    flute:          { vi: 'Sáo (flute)',    block: 'minecraft:clay',          low: 66, cond: true,  color: '#a3aab8' },
-    bell:           { vi: 'Chuông (bell)',  block: 'minecraft:gold_block',    low: 78, cond: true,  color: '#f6d33c' },
-    chime:          { vi: 'Chime',          block: 'minecraft:packed_ice',    low: 78, cond: true,  color: '#8fb8ee' },
-    xylophone:      { vi: 'Xylophone',      block: 'minecraft:bone_block',    low: 78, cond: true,  color: '#e6dfc4' },
-    iron_xylophone: { vi: 'Iron xylophone', block: 'minecraft:iron_block',    low: 54, cond: true,  color: '#d8d8d8' },
-    cow_bell:       { vi: 'Cow bell',       block: 'minecraft:soul_sand',     low: 66, cond: true,  color: '#5b4436' },
-    didgeridoo:     { vi: 'Didgeridoo',     block: 'minecraft:pumpkin',       low: 30, cond: true,  color: '#e08a1e' },
-    bit:            { vi: 'Bit (8-bit)',    block: 'minecraft:emerald_block', low: 54, cond: true,  color: '#2fbf5b' },
-    banjo:          { vi: 'Banjo',          block: 'minecraft:hay_block',     low: 54, cond: true,  color: '#c9a227' },
-    pling:          { vi: 'Pling',          block: 'minecraft:glowstone',     low: 54, cond: false, color: '#ffe27a' },
+    harp:           { vi: 'Harp / Piano',   en: 'Harp / Piano',   block: 'minecraft:dirt',          low: 54, cond: true,  color: '#8d6e4a' },
+    bass:           { vi: 'Bass',           en: 'Bass',           block: 'minecraft:oak_planks',    low: 30, cond: true,  color: '#b8945f' },
+    basedrum:       { vi: 'Trống bass',     en: 'Bass drum',      block: 'minecraft:stone',         low: 54, cond: true,  color: '#8a8a8a', perc: true },
+    snare:          { vi: 'Trống snare',    en: 'Snare drum',     block: 'minecraft:sand',          low: 54, cond: true,  color: '#e3d59b', perc: true, gravity: true },
+    hat:            { vi: 'Hi-hat (click)', en: 'Hi-hat (click)', block: 'minecraft:glass',         low: 54, cond: false, color: '#bfe6f5', perc: true },
+    guitar:         { vi: 'Guitar',         en: 'Guitar',         block: 'minecraft:white_wool',    low: 42, cond: true,  color: '#f2f2f2' },
+    flute:          { vi: 'Sáo (flute)',    en: 'Flute',          block: 'minecraft:clay',          low: 66, cond: true,  color: '#a3aab8' },
+    bell:           { vi: 'Chuông (bell)',  en: 'Bell',           block: 'minecraft:gold_block',    low: 78, cond: true,  color: '#f6d33c' },
+    chime:          { vi: 'Chime',          en: 'Chime',          block: 'minecraft:packed_ice',    low: 78, cond: true,  color: '#8fb8ee' },
+    xylophone:      { vi: 'Xylophone',      en: 'Xylophone',      block: 'minecraft:bone_block',    low: 78, cond: true,  color: '#e6dfc4' },
+    iron_xylophone: { vi: 'Iron xylophone', en: 'Iron xylophone', block: 'minecraft:iron_block',    low: 54, cond: true,  color: '#d8d8d8' },
+    cow_bell:       { vi: 'Cow bell',       en: 'Cow bell',       block: 'minecraft:soul_sand',     low: 66, cond: true,  color: '#5b4436' },
+    didgeridoo:     { vi: 'Didgeridoo',     en: 'Didgeridoo',     block: 'minecraft:pumpkin',       low: 30, cond: true,  color: '#e08a1e' },
+    bit:            { vi: 'Bit (8-bit)',    en: 'Bit (8-bit)',    block: 'minecraft:emerald_block', low: 54, cond: true,  color: '#2fbf5b' },
+    banjo:          { vi: 'Banjo',          en: 'Banjo',          block: 'minecraft:hay_block',     low: 54, cond: true,  color: '#c9a227' },
+    pling:          { vi: 'Pling',          en: 'Pling',          block: 'minecraft:glowstone',     low: 54, cond: false, color: '#ffe27a' },
   };
 
   const FLOOR = 'minecraft:smooth_stone';
@@ -85,7 +89,7 @@
       p = 12;
       while (p + 8 <= d.byteLength) { const id = str4(); const len = d.getUint32(p + 4, true); if (id === 'data') { p += 8; break; } p += 8 + len; }
     }
-    if (str4() !== 'MThd') throw new Error('File không phải MIDI hợp lệ.');
+    if (str4() !== 'MThd') throw new Error(L('File không phải MIDI hợp lệ.', 'Not a valid MIDI file.'));
     p += 4;
     const hl = d.getUint32(p); p += 4;
     const ntrk = d.getUint16(p + 2), div = d.getUint16(p + 4);
@@ -153,7 +157,7 @@
       if (!parts.has(key)) {
         const nm = trackNames[nt.t] || ('Track ' + (nt.t + 1));
         parts.set(key, {
-          id: 'p' + parts.size, kind: 'midi', name: nm, sub: drum ? 'Trống (kênh 10)' : ('Kênh ' + (nt.ch + 1) + ' · ' + GM_FAMILY[prog >> 3] + ' #' + prog),
+          id: 'p' + parts.size, kind: 'midi', name: nm, ch: nt.ch,
           isDrum: drum, program: prog, notes: [], enabled: true,
           instrument: drum ? 'auto' : gmToInst(prog), octave: 0, rangeMode: 'swap',
         });
@@ -210,7 +214,7 @@
       layers.push({ name, vol });
     }
     const parts = layers.map((l, i) => ({
-      id: 'p' + i, kind: 'nbs', name: l.name || ('Layer ' + (i + 1)), sub: '', isDrum: false, program: -1,
+      id: 'p' + i, kind: 'nbs', name: l.name || ('Layer ' + (i + 1)), isDrum: false, program: -1,
       notes: [], enabled: l.vol > 0, instrument: 'file', octave: 0, rangeMode: 'fold',
     }));
     for (const n of raw) {
@@ -218,11 +222,6 @@
       const inst = INST_ORDER[n.ins] || 'harp';
       parts[n.layer].notes.push({ t: n.tick / tempo, tk: n.tick, key: n.key + Math.round(n.pitch / 100), inst, vel: n.vel });
     }
-    parts.forEach((pt) => {
-      const c = {};
-      pt.notes.forEach((n) => { c[n.inst] = (c[n.inst] || 0) + 1; });
-      pt.sub = Object.keys(c).map((k) => INST[k].vi).join(', ');
-    });
     const song = { kind: 'nbs', title: title || '', author, tempo, parts: parts.filter((pt) => pt.notes.length) };
     song.timing = analyzeTiming(song);
     return song;
@@ -233,9 +232,18 @@
   // A song's own grid ("song ticks") is the NBS tick, or for MIDI the finest note value its notes sit on.
   // Playing the song at 10 song ticks per second maps every song tick to exactly one redstone tick.
   const GRIDS = [
-    [1, 'nốt đen (1/4)'], [2, 'móc đơn (1/8)'], [3, 'chùm ba 1/8'], [4, 'móc kép (1/16)'], [6, 'chùm ba 1/16'],
-    [8, 'móc ba (1/32)'], [12, 'chùm ba 1/32'], [16, 'móc tư (1/64)'], [24, 'chùm ba 1/64'], [32, '1/128'],
+    [1, 'nốt đen (1/4)', 'quarter notes (1/4)'], [2, 'móc đơn (1/8)', 'eighth notes (1/8)'], [3, 'chùm ba 1/8', '1/8 triplets'],
+    [4, 'móc kép (1/16)', 'sixteenth notes (1/16)'], [6, 'chùm ba 1/16', '1/16 triplets'], [8, 'móc ba (1/32)', '1/32 notes'],
+    [12, 'chùm ba 1/32', '1/32 triplets'], [16, 'móc tư (1/64)', '1/64 notes'], [24, 'chùm ba 1/64', '1/64 triplets'], [32, '1/128', '1/128 notes'],
   ];
+  const gridName = (k) => { const g = GRIDS.find((x) => x[0] === k); return g ? L(g[1], g[2]) : '1/' + 4 * k; };
+  const instName = (k) => L(INST[k].vi, INST[k].en);
+  // second line under a track name in the track table
+  function partSub(pt) {
+    if (pt.kind === 'nbs') { const c = new Set(pt.notes.map((n) => n.inst)); return [...c].map(instName).join(', '); }
+    if (pt.isDrum) return L('Trống (kênh 10)', 'Drums (channel 10)');
+    return L('Kênh ', 'Channel ') + (pt.ch + 1) + ' · ' + GM_FAMILY[pt.program >> 3] + ' #' + pt.program;
+  }
   function analyzeTiming(song) {
     const all = song.parts.flatMap((p) => p.notes);
     if (song.kind === 'nbs') return { source: 'nbs', tps: song.tempo, fit: 1, changes: 0 };
@@ -260,14 +268,14 @@
       return ok / all.length;
     };
     let pick = null;
-    for (const [k, name] of GRIDS) {
+    for (const [k] of GRIDS) {
       if (tpq / k < 1) break;
       const fit = fitOf(k);
-      if (fit >= 0.98) { pick = { k, name, fit }; break; }
+      if (fit >= 0.98) { pick = { k, fit }; break; }
     }
-    if (!pick) pick = { k: 4, name: GRIDS[3][1], fit: fitOf(4) };
+    if (!pick) pick = { k: 4, fit: fitOf(4) };
     const changes = new Set(tm.map((x) => Math.round(x.bpm * 100) / 100)).size - 1;
-    return { source: 'midi', bpm, k: pick.k, gridName: pick.name, gridTicks: tpq / pick.k, fit: pick.fit, tps: Math.round(bpm / 60 * pick.k * 1000) / 1000, changes };
+    return { source: 'midi', bpm, k: pick.k, gridTicks: tpq / pick.k, fit: pick.fit, tps: Math.round(bpm / 60 * pick.k * 1000) / 1000, changes };
   }
 
   // ---------------------------------------------------------------- balancing
@@ -744,11 +752,11 @@
       }
     } else {
       const maxX = o.maxX || 64, maxZ = o.maxZ || 64, maxY = o.maxY || 64;
-      if (maxY < g.hOne) return { error: `Chiều cao tối thiểu cho kiểu mạch này là ${g.hOne} khối.` };
+      if (maxY < g.hOne) return { error: L(`Chiều cao tối thiểu cho kiểu mạch này là ${g.hOne} khối.`, `This layout needs a height of at least ${g.hOne} blocks.`) };
       const F = 1 + Math.floor((maxY - g.hOne) / g.floorH);
       const riserZ = stack ? 2 * n + 1 : 0;
       const maxL = Math.max(minL, Math.min(need + 4, maxX - extraX));
-      if (maxX - extraX < minL) return { error: `Chiều dài tối thiểu là ${minL + extraX} khối.` };
+      if (maxX - extraX < minL) return { error: L(`Chiều dài tối thiểu là ${minL + extraX} khối.`, `The minimum length is ${minL + extraX} blocks.`) };
       const step = Math.max(1, Math.floor((maxL - minL) / 200));
       for (let L = minL; L <= maxL; L += step) {
         for (const R of new Set([Math.floor((maxZ - riserZ * 2) / g.W), Math.floor((maxZ - riserZ) / g.W), Math.floor(maxZ / g.W)])) {
@@ -777,7 +785,7 @@
       lay.fits = true;
       return lay;
     }
-    return o.mode === 'limit' ? { error: 'Bài quá dài so với khu vực này. Hãy tăng dài, rộng hoặc cao.' } : null;
+    return o.mode === 'limit' ? { error: L('Bài quá dài so với khu vực này. Hãy tăng dài, rộng hoặc cao.', 'The song is too long for this area. Increase the length, width or height.') } : null;
   }
 
   // ---------------------------------------------------------------- simulator (verification)
@@ -1022,6 +1030,6 @@
     return writeNbt('Schematic', v);
   }
 
-  const api = { INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, analyzeTiming, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
+  const api = { L, setLang: (l) => { lang = l === 'en' ? 'en' : 'vi'; }, getLang: () => lang, instName, partSub, gridName, INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, analyzeTiming, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NB = api;
 })(typeof window !== 'undefined' ? window : globalThis);

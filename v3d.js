@@ -8,7 +8,7 @@
     const tryLoad = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     threeP = tryLoad('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
       .catch(() => tryLoad('three.min.js'))
-      .catch(() => { threeP = null; throw new Error('Không tải được thư viện 3D (cần mạng).'); });
+      .catch(() => { threeP = null; throw new Error(L('Không tải được thư viện 3D (cần mạng).', 'Could not load the 3D library (needs internet).')); });
     return threeP;
   }
 
@@ -52,7 +52,7 @@
 
   async function show3d() {
     if (!result) { if (V.root) { disposeGroup(V.root); V.root = null; } return; }
-    try { $('v3msg').textContent = window.THREE ? '' : 'Đang tải 3D…'; await loadThree(); }
+    try { $('v3msg').textContent = window.THREE ? '' : L('Đang tải 3D…', 'Loading 3D…'); await loadThree(); }
     catch (e) { $('v3msg').textContent = e.message; return; }
     $('v3msg').textContent = '';
     if (!V.ready) init3d();
@@ -265,11 +265,11 @@
     const speed = +$('simSpeed').value;
     const order = V.noteItems.filter((n) => n.hit !== Infinity).sort((a, b) => a.hit - b.hit);
     V.sim = { start: actx.currentTime + 0.2, speed, master, comp, order, next: 0, nextP: 0, sound: $('simSound').checked };
-    $('simPlay').textContent = '⏸ Dừng mô phỏng';
+    $('simPlay').textContent = L('⏸ Dừng mô phỏng', '⏸ Stop simulation');
   }
   function simStop() {
     if (V.sim) { V.sim.master.disconnect(); V.sim = null; }
-    $('simPlay').textContent = '▶ Mô phỏng trong game';
+    $('simPlay').textContent = L('▶ Mô phỏng trong game', '▶ Simulate in game');
     $('simInfo').textContent = '';
     if (V.ready && V.dust) paintState(-1);
   }
@@ -295,7 +295,7 @@
       if (lastHit && $('simFollow').checked) V.followTo = new THREE.Vector3(lastHit.o.x + 0.5, lastHit.o.y + 0.5, lastHit.o.z + 0.5);
       paintState(t);
       const tt = Math.max(0, t) / 10;
-      $('simInfo').textContent = `${tt.toFixed(1)} / ${(V.end / 10).toFixed(1)} giây`;
+      $('simInfo').textContent = `${tt.toFixed(1)} / ${(V.end / 10).toFixed(1)} ${L('giây', 's')}`;
       if (t > V.end) simStop();
     }
     if (V.followTo && V.sim) V.target.lerp(V.followTo, 0.06);
@@ -358,8 +358,9 @@
     const hit = V.ray.intersectObject(V.noteMesh)[0];
     if (!hit) { tip.style.display = 'none'; return; }
     const n = V.noteItems[hit.instanceId]; const I = INST[n.inst];
-    tip.textContent = `Note block · ${I.vi}\nKhối dưới: ${I.block.replace('minecraft:', '')}\nBấm chuột phải ${n.click} lần${I.perc ? '' : ' (' + noteName(I.low + n.click) + ')'}\nVị trí x=${n.o.x} y=${n.o.y} z=${n.o.z}`;
+    tip.textContent = `Note block · ${NB.instName(n.inst)}\n${L('Khối dưới', 'Block below')}: ${I.block.replace('minecraft:', '')}\n${L(`Bấm chuột phải ${n.click} lần`, `Right-click ${n.click} times`)}${I.perc ? '' : ' (' + noteName(I.low + n.click) + ')'}\n${L('Vị trí', 'Position')} x=${n.o.x} y=${n.o.y} z=${n.o.z}`;
     tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
   }
 
+  const simLabel = () => { $('simPlay').textContent = V.sim ? L('⏸ Dừng mô phỏng', '⏸ Stop simulation') : L('▶ Mô phỏng trong game', '▶ Simulate in game'); };
   function update3d() { V.dirty = true; if (V.active) show3d(); }
