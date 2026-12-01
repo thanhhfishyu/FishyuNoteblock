@@ -79,99 +79,100 @@
 </head>
 <body>
 <header>
+  <div class="seg" id="langSeg" style="float:right; margin-top:2px"><button data-l="vi" type="button">VI</button><button data-l="en" type="button">EN</button></div>
   <h1>Note Block <span>Song Builder</span></h1>
-  <p>Biến file MIDI hoặc NBS thành mạch note block + redstone, xuất ra <b>.litematic</b> (Litematica) và <b>.schem</b> (WorldEdit). Mọi thứ chạy ngay trong trình duyệt, file của bạn không được tải lên đâu cả.</p>
+  <p data-en="Turn a MIDI or NBS file into a note block + redstone circuit, exported as &lt;b&gt;.litematic&lt;/b&gt; (Litematica) and &lt;b&gt;.schem&lt;/b&gt; (WorldEdit). Everything runs in your browser; your files are never uploaded.">Biến file MIDI hoặc NBS thành mạch note block + redstone, xuất ra <b>.litematic</b> (Litematica) và <b>.schem</b> (WorldEdit). Mọi thứ chạy ngay trong trình duyệt, file của bạn không được tải lên đâu cả.</p>
 </header>
 
 <main>
   <section class="card">
-    <h2><span class="step">1</span> Chọn bài nhạc</h2>
+    <h2 data-en="&lt;span class=&quot;step&quot;&gt;1&lt;/span&gt; Choose a song"><span class="step">1</span> Chọn bài nhạc</h2>
     <div id="drop">
-      <div>Kéo thả file vào đây hoặc <b>bấm để chọn</b></div>
-      <div class="muted small" style="margin-top:4px">Hỗ trợ <span class="mono">.mid</span> <span class="mono">.midi</span> <span class="mono">.nbs</span> (Open Note Block Studio)</div>
+      <div data-en="Drop a file here or &lt;b&gt;click to choose&lt;/b&gt;">Kéo thả file vào đây hoặc <b>bấm để chọn</b></div>
+      <div class="muted small" style="margin-top:4px" data-en="Supports &lt;span class=&quot;mono&quot;&gt;.mid&lt;/span&gt; &lt;span class=&quot;mono&quot;&gt;.midi&lt;/span&gt; &lt;span class=&quot;mono&quot;&gt;.nbs&lt;/span&gt; (Open Note Block Studio)">Hỗ trợ <span class="mono">.mid</span> <span class="mono">.midi</span> <span class="mono">.nbs</span> (Open Note Block Studio)</div>
     </div>
     <input id="file" type="file" accept=".mid,.midi,.rmi,.nbs">
     <div id="status" class="muted"></div>
   </section>
 
   <section class="card hidden" id="balanceCard">
-    <h2><span class="step">2</span> Cân bằng nốt & nhạc cụ</h2>
+    <h2 data-en="&lt;span class=&quot;step&quot;&gt;2&lt;/span&gt; Notes &amp; instruments"><span class="step">2</span> Cân bằng nốt & nhạc cụ</h2>
     <div class="row" style="margin-bottom:12px">
-      <label class="f"><span>Tốc độ bài (%)</span>
+      <label class="f"><span data-en="Song speed (%)">Tốc độ bài (%)</span>
         <span class="row" style="gap:8px"><input type="range" id="tempo" min="25" max="200" step="1" value="100"><input type="number" id="tempoN" min="10" max="400" step="any" value="100"></span>
       </label>
-      <label class="f tpsOnly"><span>Tick/giây khi phát</span>
+      <label class="f tpsOnly"><span data-en="Playback ticks/second">Tick/giây khi phát</span>
         <span class="row" style="gap:8px"><input type="number" id="tps" min="1" max="40" step="any" value="10">
-          <span class="seg"><button id="tpsOrig" type="button">Gốc</button><button id="tps10" type="button">10</button><button id="tps20" type="button">20</button></span></span>
+          <span class="seg"><button id="tpsOrig" type="button" data-en="Original">Gốc</button><button id="tps10" type="button">10</button><button id="tps20" type="button">20</button></span></span>
       </label>
-      <label class="f midiGrid"><span>Căn nốt vào lưới</span>
-        <select id="quant"><option value="0">Không (giữ nguyên thời điểm)</option><option value="1">Có (kéo nốt về vạch lưới gần nhất)</option></select>
+      <label class="f midiGrid"><span data-en="Snap notes to grid">Căn nốt vào lưới</span>
+        <select id="quant"><option value="0" data-en="No (keep exact timing)">Không (giữ nguyên thời điểm)</option><option value="1" data-en="Yes (move notes to the nearest grid line)">Có (kéo nốt về vạch lưới gần nhất)</option></select>
       </label>
-      <label class="f"><span>Dịch tông (nửa cung)</span><input type="number" id="transpose" min="-24" max="24" value="0"></label>
-      <button id="autoBal" title="Tính lại quãng tám tốt nhất cho từng track">Tự cân bằng lại</button>
+      <label class="f"><span data-en="Transpose (semitones)">Dịch tông (nửa cung)</span><input type="number" id="transpose" min="-24" max="24" value="0"></label>
+      <button id="autoBal" title="Tính lại quãng tám tốt nhất cho từng track" data-en-title="Recalculate the best octave for every track" data-en="Re-balance">Tự cân bằng lại</button>
     </div>
     <div id="speedInfo" class="small" style="margin-bottom:10px"></div>
-    <div class="muted small" style="margin-bottom:8px">Minecraft chơi theo nhịp 0,1 giây, mỗi nhạc cụ chỉ có 2 quãng tám. App tự chọn nhạc cụ, quãng tám và khối đặt dưới note block; bạn có thể chỉnh từng track bên dưới.</div>
+    <div class="muted small" style="margin-bottom:8px" data-en="Minecraft plays on a 0.1 s grid and each instrument only has 2 octaves. The app picks the instrument, octave and block under each note block; you can adjust every track below.">Minecraft chơi theo nhịp 0,1 giây, mỗi nhạc cụ chỉ có 2 quãng tám. App tự chọn nhạc cụ, quãng tám và khối đặt dưới note block; bạn có thể chỉnh từng track bên dưới.</div>
     <div style="overflow-x:auto"><table id="parts"></table></div>
   </section>
 
   <section class="card hidden" id="layoutCard">
-    <h2><span class="step">3</span> Kích thước & kiểu mạch</h2>
+    <h2 data-en="&lt;span class=&quot;step&quot;&gt;3&lt;/span&gt; Size &amp; circuit layout"><span class="step">3</span> Kích thước & kiểu mạch</h2>
     <div class="row">
-      <label class="f"><span>Số làn song song</span>
-        <select id="lanes"><option value="auto">Tự động</option><option value="1">1 làn (tối đa 3 nốt cùng lúc)</option><option value="2">2 làn (tối đa 6 nốt)</option><option value="3">3 làn (tối đa 9 nốt)</option></select>
+      <label class="f"><span data-en="Parallel lanes">Số làn song song</span>
+        <select id="lanes"><option value="auto" data-en="Automatic">Tự động</option><option value="1" data-en="1 lane (up to 3 notes at once)">1 làn (tối đa 3 nốt cùng lúc)</option><option value="2" data-en="2 lanes (up to 6 notes)">2 làn (tối đa 6 nốt)</option><option value="3" data-en="3 lanes (up to 9 notes)">3 làn (tối đa 9 nốt)</option></select>
       </label>
-      <label class="f"><span>Note block phía trên</span>
-        <select id="top"><option value="1">Có (cao 3 khối, chứa nhiều nốt hơn)</option><option value="0">Không (cao 2 khối)</option></select>
+      <label class="f"><span data-en="Upper note blocks">Note block phía trên</span>
+        <select id="top"><option value="1" data-en="Yes (3 blocks tall, more notes)">Có (cao 3 khối, chứa nhiều nốt hơn)</option><option value="0" data-en="No (2 blocks tall)">Không (cao 2 khối)</option></select>
       </label>
-      <label class="f"><span>Cách xếp hợp âm</span>
-        <select id="stack"><option value="0">Các làn nằm cạnh nhau</option><option value="1">Các làn chồng lên nhau (tiết kiệm diện tích)</option></select>
+      <label class="f"><span data-en="Chord lanes">Cách xếp hợp âm</span>
+        <select id="stack"><option value="0" data-en="Side by side">Các làn nằm cạnh nhau</option><option value="1" data-en="Stacked on top of each other (saves space)">Các làn chồng lên nhau (tiết kiệm diện tích)</option></select>
       </label>
-      <label class="f"><span>Kiểu xếp</span>
-        <select id="mode"><option value="square">Gập rắn, gọn gần vuông</option><option value="limit">Vừa khu vực dài × rộng × cao</option><option value="line">Một hàng thẳng</option></select>
+      <label class="f"><span data-en="Layout">Kiểu xếp</span>
+        <select id="mode"><option value="square" data-en="Compact snake, near square">Gập rắn, gọn gần vuông</option><option value="limit" data-en="Fit a length × width × height area">Vừa khu vực dài × rộng × cao</option><option value="line" data-en="One straight line">Một hàng thẳng</option></select>
       </label>
-      <label class="f limitOnly"><span>Dài tối đa (X)</span><input type="number" id="maxX" min="16" value="40"></label>
-      <label class="f limitOnly"><span>Rộng tối đa (Z)</span><input type="number" id="maxZ" min="3" value="30"></label>
-      <label class="f limitOnly"><span>Cao tối đa (Y)</span><input type="number" id="maxY" min="2" value="12"></label>
-      <label class="f"><span>Phiên bản Minecraft (Java)</span>
+      <label class="f limitOnly"><span data-en="Max length (X)">Dài tối đa (X)</span><input type="number" id="maxX" min="16" value="40"></label>
+      <label class="f limitOnly"><span data-en="Max width (Z)">Rộng tối đa (Z)</span><input type="number" id="maxZ" min="3" value="30"></label>
+      <label class="f limitOnly"><span data-en="Max height (Y)">Cao tối đa (Y)</span><input type="number" id="maxY" min="2" value="12"></label>
+      <label class="f"><span data-en="Minecraft version (Java)">Phiên bản Minecraft (Java)</span>
         <select id="ver"></select>
       </label>
     </div>
-    <div class="muted small limitOnly" style="margin-top:10px">Nếu bài quá dài so với diện tích, mạch tự leo lên tầng trên (bằng cột đuốc redstone) và chạy tiếp. Mỗi tầng cao 4 khối; với kiểu "chồng lên nhau" mỗi tầng cao 4 × số làn.</div>
+    <div class="muted small limitOnly" style="margin-top:10px" data-en="If the song is too long for the area, the circuit climbs to the next floor (with a redstone torch tower) and keeps going. Each floor is 4 blocks tall; with stacked lanes each floor is 4 × the number of lanes.">Nếu bài quá dài so với diện tích, mạch tự leo lên tầng trên (bằng cột đuốc redstone) và chạy tiếp. Mỗi tầng cao 4 khối; với kiểu "chồng lên nhau" mỗi tầng cao 4 × số làn.</div>
   </section>
 
   <section class="card hidden" id="resultCard">
-    <h2><span class="step">4</span> Kết quả</h2>
+    <h2 data-en="&lt;span class=&quot;step&quot;&gt;4&lt;/span&gt; Result"><span class="step">4</span> Kết quả</h2>
     <div class="stats" id="stats"></div>
     <div id="warns" style="margin-top:10px"></div>
     <div class="row" style="margin-top:14px">
       <button id="play">▶ Nghe thử</button>
-      <button class="pri" id="dlLite">⬇ Tải .litematic</button>
-      <button id="dlSchem">⬇ Tải .schem (WorldEdit)</button>
+      <button class="pri" id="dlLite" data-en="⬇ Download .litematic">⬇ Tải .litematic</button>
+      <button id="dlSchem" data-en="⬇ Download .schem (WorldEdit)">⬇ Tải .schem (WorldEdit)</button>
       <span class="muted small" id="playInfo"></span>
     </div>
-    <div class="muted small hidden" id="zipNote" style="margin-top:8px">Trên trang Claude, file được tải về dạng <b>.zip</b>: giải nén ra để lấy file <span class="mono">.litematic</span> / <span class="mono">.schem</span>. Bản trên GitHub Pages thì tải thẳng.</div>
+    <div class="muted small hidden" id="zipNote" style="margin-top:8px" data-en="Here, files download as a &lt;b&gt;.zip&lt;/b&gt;: unzip it to get the &lt;span class=&quot;mono&quot;&gt;.litematic&lt;/span&gt; / &lt;span class=&quot;mono&quot;&gt;.schem&lt;/span&gt; file. The GitHub Pages version downloads them directly.">Trên trang Claude, file được tải về dạng <b>.zip</b>: giải nén ra để lấy file <span class="mono">.litematic</span> / <span class="mono">.schem</span>. Bản trên GitHub Pages thì tải thẳng.</div>
     <div class="progress"><div id="prog"></div></div>
 
     <div class="row" style="margin-top:18px">
-      <div class="seg" id="viewSeg"><button data-v="3d" class="on">3D + mô phỏng</button><button data-v="2d">2D theo lớp</button></div>
+      <div class="seg" id="viewSeg"><button data-v="3d" class="on" data-en="3D + simulation">3D + mô phỏng</button><button data-v="2d" data-en="2D by layer">2D theo lớp</button></div>
     </div>
     <div id="pane3d">
       <div class="row small" style="margin-top:10px; gap:10px">
         <button id="simPlay" class="pri">▶ Mô phỏng trong game</button>
-        <label class="row muted" style="gap:6px">Tốc độ <select id="simSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
-        <label class="row muted" style="gap:6px"><input type="checkbox" id="simFollow" checked> Camera đi theo</label>
-        <label class="row muted" style="gap:6px"><input type="checkbox" id="simSound" checked> Âm thanh</label>
-        <button id="camReset">Đặt lại góc nhìn</button>
+        <label class="row muted" style="gap:6px"><span data-en="Speed">Tốc độ</span> <select id="simSpeed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        <label class="row muted" style="gap:6px"><input type="checkbox" id="simFollow" checked> <span data-en="Follow camera">Camera đi theo</span></label>
+        <label class="row muted" style="gap:6px"><input type="checkbox" id="simSound" checked> <span data-en="Sound">Âm thanh</span></label>
+        <button id="camReset" data-en="Reset view">Đặt lại góc nhìn</button>
         <span class="muted" id="simInfo"></span>
       </div>
       <div id="v3wrap"><canvas id="v3"></canvas><div id="v3msg" class="muted small"></div>
-        <div id="v3hint" class="small">Kéo chuột trái: xoay · chuột phải hoặc Shift+kéo: di chuyển · cuộn: phóng to · điện thoại: 1 ngón xoay, 2 ngón di chuyển/phóng to</div></div>
+        <div id="v3hint" class="small" data-en="Left drag: rotate · right drag or Shift+drag: pan · scroll: zoom · phone: 1 finger rotates, 2 fingers pan/zoom">Kéo chuột trái: xoay · chuột phải hoặc Shift+kéo: di chuyển · cuộn: phóng to · điện thoại: 1 ngón xoay, 2 ngón di chuyển/phóng to</div></div>
     </div>
     <div id="pane2d" class="hidden">
     <div class="row" style="margin-top:12px; justify-content: space-between">
-      <select id="layerSel"><option value="all">Nhìn từ trên</option></select>
-      <label class="row small muted" style="gap:8px">Thu phóng <input type="range" id="zoom" min="4" max="28" value="14"></label>
+      <select id="layerSel"><option value="all" data-en="Top view">Nhìn từ trên</option></select>
+      <label class="row small muted" style="gap:8px"><span data-en="Zoom">Thu phóng</span> <input type="range" id="zoom" min="4" max="28" value="14"></label>
     </div>
     <div id="viewWrap"><canvas id="cv"></canvas></div>
     </div>
@@ -180,31 +181,35 @@
 
   <section class="two hidden" id="infoRow">
     <div class="card">
-      <h2>Vật liệu cần</h2>
+      <h2 data-en="Materials">Vật liệu cần</h2>
       <table id="mats"></table>
     </div>
     <div class="card help">
-      <h2>Cách dùng trong game</h2>
+      <h2 data-en="How to use it in game">Cách dùng trong game</h2>
       <ol>
-        <li>Chép file <span class="mono">.litematic</span> vào thư mục <span class="mono">.minecraft/schematics</span>, mở menu Litematica (phím <b>M</b>) → <i>Load Schematics</i> → chọn bài → <i>Load</i>.</li>
-        <li>Đặt sát mặt đất bằng phẳng: khối cát (trống snare) cần có khối đỡ bên dưới, không thì sẽ rơi.</li>
-        <li>Phía trên mọi note block phải là <b>không khí</b>, nên đừng đặt mạch sát trần.</li>
-        <li>Chơi creative thì dán thẳng (paste). Chơi survival thì xây theo hình mờ: số trên mỗi note block là <b>số lần bấm chuột phải</b> để chỉnh nốt.</li>
-        <li>Mạch nhiều tầng: các tầng nối với nhau bằng <b>cột đuốc redstone</b> ở mép. Bạn có thể xây sàn nhà xen giữa các tầng, miễn là không chạm vào cột đuốc và phía trên note block vẫn trống.</li>
-        <li>Bấm <b>nút đá</b> ở đầu mạch (ô viền xanh lá trong hình xem trước) để phát nhạc.</li>
-        <li>Dùng WorldEdit thì lấy file <span class="mono">.schem</span>: <span class="mono">//schem load tên</span> rồi <span class="mono">//paste</span>.</li>
+        <li data-en="Copy the &lt;span class=&quot;mono&quot;&gt;.litematic&lt;/span&gt; file into &lt;span class=&quot;mono&quot;&gt;.minecraft/schematics&lt;/span&gt;, open the Litematica menu (&lt;b&gt;M&lt;/b&gt;) → &lt;i&gt;Load Schematics&lt;/i&gt; → pick the song → &lt;i&gt;Load&lt;/i&gt;.">Chép file <span class="mono">.litematic</span> vào thư mục <span class="mono">.minecraft/schematics</span>, mở menu Litematica (phím <b>M</b>) → <i>Load Schematics</i> → chọn bài → <i>Load</i>.</li>
+        <li data-en="Place it on flat ground: sand blocks (snare drum) need a block underneath or they will fall.">Đặt sát mặt đất bằng phẳng: khối cát (trống snare) cần có khối đỡ bên dưới, không thì sẽ rơi.</li>
+        <li data-en="Every note block needs &lt;b&gt;air&lt;/b&gt; above it, so don&#x27;t place the circuit right under a ceiling.">Phía trên mọi note block phải là <b>không khí</b>, nên đừng đặt mạch sát trần.</li>
+        <li data-en="In creative, just paste it. In survival, build along the ghost blocks: the number on each note block is &lt;b&gt;how many times to right-click&lt;/b&gt; it to tune it.">Chơi creative thì dán thẳng (paste). Chơi survival thì xây theo hình mờ: số trên mỗi note block là <b>số lần bấm chuột phải</b> để chỉnh nốt.</li>
+        <li data-en="Multi-floor circuits: floors are linked by &lt;b&gt;redstone torch towers&lt;/b&gt; at the edge. You can build floors between them as long as you don&#x27;t touch the towers and the space above each note block stays empty.">Mạch nhiều tầng: các tầng nối với nhau bằng <b>cột đuốc redstone</b> ở mép. Bạn có thể xây sàn nhà xen giữa các tầng, miễn là không chạm vào cột đuốc và phía trên note block vẫn trống.</li>
+        <li data-en="Press the &lt;b&gt;stone button&lt;/b&gt; at the start of the circuit (green outline in the preview) to play.">Bấm <b>nút đá</b> ở đầu mạch (ô viền xanh lá trong hình xem trước) để phát nhạc.</li>
+        <li data-en="For WorldEdit, use the &lt;span class=&quot;mono&quot;&gt;.schem&lt;/span&gt; file: &lt;span class=&quot;mono&quot;&gt;//schem load name&lt;/span&gt; then &lt;span class=&quot;mono&quot;&gt;//paste&lt;/span&gt;.">Dùng WorldEdit thì lấy file <span class="mono">.schem</span>: <span class="mono">//schem load tên</span> rồi <span class="mono">//paste</span>.</li>
       </ol>
-      <p class="muted small">Muốn dùng phần cân bằng của Note Block Studio: cân bằng xong trong NBS thì <b>lưu file .nbs</b> (Save song) rồi thả vào đây, đừng dùng Export schematic của NBS.</p>
+      <p class="muted small" data-en="To use your own Note Block Studio arrangement: after balancing it in NBS, &lt;b&gt;save the .nbs file&lt;/b&gt; (Save song) and drop it here. Don&#x27;t use NBS&#x27;s Export schematic.">Muốn dùng phần cân bằng của Note Block Studio: cân bằng xong trong NBS thì <b>lưu file .nbs</b> (Save song) rồi thả vào đây, đừng dùng Export schematic của NBS.</p>
     </div>
   </section>
 </main>
 <div id="tip"></div>
-<footer>Note Block Song Builder · mã nguồn mở · mạch được kiểm tra bằng mô phỏng redstone trước khi xuất file</footer>
+<footer data-en="Note Block Song Builder · open source · every circuit is checked by a redstone simulation before export">Note Block Song Builder · mã nguồn mở · mạch được kiểm tra bằng mô phỏng redstone trước khi xuất file</footer>
 
 <script>
 /* Note Block Song Builder – core logic (no DOM). */
 (function (root) {
   'use strict';
+
+  // UI language: 'vi' or 'en'. L(vi, en) picks the text for the current language.
+  let lang = 'vi';
+  const L = (vi, en) => (lang === 'en' ? en : vi);
 
   // ---------------------------------------------------------------- instruments
   const INST_ORDER = ['harp', 'bass', 'basedrum', 'snare', 'hat', 'guitar', 'flute', 'bell', 'chime',
@@ -212,22 +217,22 @@
 
   // low = MIDI pitch played at 0 clicks. cond = block can be powered (so it can sit under a "top" note block).
   const INST = {
-    harp:           { vi: 'Harp / Piano',   block: 'minecraft:dirt',          low: 54, cond: true,  color: '#8d6e4a' },
-    bass:           { vi: 'Bass',           block: 'minecraft:oak_planks',    low: 30, cond: true,  color: '#b8945f' },
-    basedrum:       { vi: 'Trống bass',     block: 'minecraft:stone',         low: 54, cond: true,  color: '#8a8a8a', perc: true },
-    snare:          { vi: 'Trống snare',    block: 'minecraft:sand',          low: 54, cond: true,  color: '#e3d59b', perc: true, gravity: true },
-    hat:            { vi: 'Hi-hat (click)', block: 'minecraft:glass',         low: 54, cond: false, color: '#bfe6f5', perc: true },
-    guitar:         { vi: 'Guitar',         block: 'minecraft:white_wool',    low: 42, cond: true,  color: '#f2f2f2' },
-    flute:          { vi: 'Sáo (flute)',    block: 'minecraft:clay',          low: 66, cond: true,  color: '#a3aab8' },
-    bell:           { vi: 'Chuông (bell)',  block: 'minecraft:gold_block',    low: 78, cond: true,  color: '#f6d33c' },
-    chime:          { vi: 'Chime',          block: 'minecraft:packed_ice',    low: 78, cond: true,  color: '#8fb8ee' },
-    xylophone:      { vi: 'Xylophone',      block: 'minecraft:bone_block',    low: 78, cond: true,  color: '#e6dfc4' },
-    iron_xylophone: { vi: 'Iron xylophone', block: 'minecraft:iron_block',    low: 54, cond: true,  color: '#d8d8d8' },
-    cow_bell:       { vi: 'Cow bell',       block: 'minecraft:soul_sand',     low: 66, cond: true,  color: '#5b4436' },
-    didgeridoo:     { vi: 'Didgeridoo',     block: 'minecraft:pumpkin',       low: 30, cond: true,  color: '#e08a1e' },
-    bit:            { vi: 'Bit (8-bit)',    block: 'minecraft:emerald_block', low: 54, cond: true,  color: '#2fbf5b' },
-    banjo:          { vi: 'Banjo',          block: 'minecraft:hay_block',     low: 54, cond: true,  color: '#c9a227' },
-    pling:          { vi: 'Pling',          block: 'minecraft:glowstone',     low: 54, cond: false, color: '#ffe27a' },
+    harp:           { vi: 'Harp / Piano',   en: 'Harp / Piano',   block: 'minecraft:dirt',          low: 54, cond: true,  color: '#8d6e4a' },
+    bass:           { vi: 'Bass',           en: 'Bass',           block: 'minecraft:oak_planks',    low: 30, cond: true,  color: '#b8945f' },
+    basedrum:       { vi: 'Trống bass',     en: 'Bass drum',      block: 'minecraft:stone',         low: 54, cond: true,  color: '#8a8a8a', perc: true },
+    snare:          { vi: 'Trống snare',    en: 'Snare drum',     block: 'minecraft:sand',          low: 54, cond: true,  color: '#e3d59b', perc: true, gravity: true },
+    hat:            { vi: 'Hi-hat (click)', en: 'Hi-hat (click)', block: 'minecraft:glass',         low: 54, cond: false, color: '#bfe6f5', perc: true },
+    guitar:         { vi: 'Guitar',         en: 'Guitar',         block: 'minecraft:white_wool',    low: 42, cond: true,  color: '#f2f2f2' },
+    flute:          { vi: 'Sáo (flute)',    en: 'Flute',          block: 'minecraft:clay',          low: 66, cond: true,  color: '#a3aab8' },
+    bell:           { vi: 'Chuông (bell)',  en: 'Bell',           block: 'minecraft:gold_block',    low: 78, cond: true,  color: '#f6d33c' },
+    chime:          { vi: 'Chime',          en: 'Chime',          block: 'minecraft:packed_ice',    low: 78, cond: true,  color: '#8fb8ee' },
+    xylophone:      { vi: 'Xylophone',      en: 'Xylophone',      block: 'minecraft:bone_block',    low: 78, cond: true,  color: '#e6dfc4' },
+    iron_xylophone: { vi: 'Iron xylophone', en: 'Iron xylophone', block: 'minecraft:iron_block',    low: 54, cond: true,  color: '#d8d8d8' },
+    cow_bell:       { vi: 'Cow bell',       en: 'Cow bell',       block: 'minecraft:soul_sand',     low: 66, cond: true,  color: '#5b4436' },
+    didgeridoo:     { vi: 'Didgeridoo',     en: 'Didgeridoo',     block: 'minecraft:pumpkin',       low: 30, cond: true,  color: '#e08a1e' },
+    bit:            { vi: 'Bit (8-bit)',    en: 'Bit (8-bit)',    block: 'minecraft:emerald_block', low: 54, cond: true,  color: '#2fbf5b' },
+    banjo:          { vi: 'Banjo',          en: 'Banjo',          block: 'minecraft:hay_block',     low: 54, cond: true,  color: '#c9a227' },
+    pling:          { vi: 'Pling',          en: 'Pling',          block: 'minecraft:glowstone',     low: 54, cond: false, color: '#ffe27a' },
   };
 
   const FLOOR = 'minecraft:smooth_stone';
@@ -289,7 +294,7 @@
       p = 12;
       while (p + 8 <= d.byteLength) { const id = str4(); const len = d.getUint32(p + 4, true); if (id === 'data') { p += 8; break; } p += 8 + len; }
     }
-    if (str4() !== 'MThd') throw new Error('File không phải MIDI hợp lệ.');
+    if (str4() !== 'MThd') throw new Error(L('File không phải MIDI hợp lệ.', 'Not a valid MIDI file.'));
     p += 4;
     const hl = d.getUint32(p); p += 4;
     const ntrk = d.getUint16(p + 2), div = d.getUint16(p + 4);
@@ -357,7 +362,7 @@
       if (!parts.has(key)) {
         const nm = trackNames[nt.t] || ('Track ' + (nt.t + 1));
         parts.set(key, {
-          id: 'p' + parts.size, kind: 'midi', name: nm, sub: drum ? 'Trống (kênh 10)' : ('Kênh ' + (nt.ch + 1) + ' · ' + GM_FAMILY[prog >> 3] + ' #' + prog),
+          id: 'p' + parts.size, kind: 'midi', name: nm, ch: nt.ch,
           isDrum: drum, program: prog, notes: [], enabled: true,
           instrument: drum ? 'auto' : gmToInst(prog), octave: 0, rangeMode: 'swap',
         });
@@ -414,7 +419,7 @@
       layers.push({ name, vol });
     }
     const parts = layers.map((l, i) => ({
-      id: 'p' + i, kind: 'nbs', name: l.name || ('Layer ' + (i + 1)), sub: '', isDrum: false, program: -1,
+      id: 'p' + i, kind: 'nbs', name: l.name || ('Layer ' + (i + 1)), isDrum: false, program: -1,
       notes: [], enabled: l.vol > 0, instrument: 'file', octave: 0, rangeMode: 'fold',
     }));
     for (const n of raw) {
@@ -422,11 +427,6 @@
       const inst = INST_ORDER[n.ins] || 'harp';
       parts[n.layer].notes.push({ t: n.tick / tempo, tk: n.tick, key: n.key + Math.round(n.pitch / 100), inst, vel: n.vel });
     }
-    parts.forEach((pt) => {
-      const c = {};
-      pt.notes.forEach((n) => { c[n.inst] = (c[n.inst] || 0) + 1; });
-      pt.sub = Object.keys(c).map((k) => INST[k].vi).join(', ');
-    });
     const song = { kind: 'nbs', title: title || '', author, tempo, parts: parts.filter((pt) => pt.notes.length) };
     song.timing = analyzeTiming(song);
     return song;
@@ -437,9 +437,18 @@
   // A song's own grid ("song ticks") is the NBS tick, or for MIDI the finest note value its notes sit on.
   // Playing the song at 10 song ticks per second maps every song tick to exactly one redstone tick.
   const GRIDS = [
-    [1, 'nốt đen (1/4)'], [2, 'móc đơn (1/8)'], [3, 'chùm ba 1/8'], [4, 'móc kép (1/16)'], [6, 'chùm ba 1/16'],
-    [8, 'móc ba (1/32)'], [12, 'chùm ba 1/32'], [16, 'móc tư (1/64)'], [24, 'chùm ba 1/64'], [32, '1/128'],
+    [1, 'nốt đen (1/4)', 'quarter notes (1/4)'], [2, 'móc đơn (1/8)', 'eighth notes (1/8)'], [3, 'chùm ba 1/8', '1/8 triplets'],
+    [4, 'móc kép (1/16)', 'sixteenth notes (1/16)'], [6, 'chùm ba 1/16', '1/16 triplets'], [8, 'móc ba (1/32)', '1/32 notes'],
+    [12, 'chùm ba 1/32', '1/32 triplets'], [16, 'móc tư (1/64)', '1/64 notes'], [24, 'chùm ba 1/64', '1/64 triplets'], [32, '1/128', '1/128 notes'],
   ];
+  const gridName = (k) => { const g = GRIDS.find((x) => x[0] === k); return g ? L(g[1], g[2]) : '1/' + 4 * k; };
+  const instName = (k) => L(INST[k].vi, INST[k].en);
+  // second line under a track name in the track table
+  function partSub(pt) {
+    if (pt.kind === 'nbs') { const c = new Set(pt.notes.map((n) => n.inst)); return [...c].map(instName).join(', '); }
+    if (pt.isDrum) return L('Trống (kênh 10)', 'Drums (channel 10)');
+    return L('Kênh ', 'Channel ') + (pt.ch + 1) + ' · ' + GM_FAMILY[pt.program >> 3] + ' #' + pt.program;
+  }
   function analyzeTiming(song) {
     const all = song.parts.flatMap((p) => p.notes);
     if (song.kind === 'nbs') return { source: 'nbs', tps: song.tempo, fit: 1, changes: 0 };
@@ -464,14 +473,14 @@
       return ok / all.length;
     };
     let pick = null;
-    for (const [k, name] of GRIDS) {
+    for (const [k] of GRIDS) {
       if (tpq / k < 1) break;
       const fit = fitOf(k);
-      if (fit >= 0.98) { pick = { k, name, fit }; break; }
+      if (fit >= 0.98) { pick = { k, fit }; break; }
     }
-    if (!pick) pick = { k: 4, name: GRIDS[3][1], fit: fitOf(4) };
+    if (!pick) pick = { k: 4, fit: fitOf(4) };
     const changes = new Set(tm.map((x) => Math.round(x.bpm * 100) / 100)).size - 1;
-    return { source: 'midi', bpm, k: pick.k, gridName: pick.name, gridTicks: tpq / pick.k, fit: pick.fit, tps: Math.round(bpm / 60 * pick.k * 1000) / 1000, changes };
+    return { source: 'midi', bpm, k: pick.k, gridTicks: tpq / pick.k, fit: pick.fit, tps: Math.round(bpm / 60 * pick.k * 1000) / 1000, changes };
   }
 
   // ---------------------------------------------------------------- balancing
@@ -948,11 +957,11 @@
       }
     } else {
       const maxX = o.maxX || 64, maxZ = o.maxZ || 64, maxY = o.maxY || 64;
-      if (maxY < g.hOne) return { error: `Chiều cao tối thiểu cho kiểu mạch này là ${g.hOne} khối.` };
+      if (maxY < g.hOne) return { error: L(`Chiều cao tối thiểu cho kiểu mạch này là ${g.hOne} khối.`, `This layout needs a height of at least ${g.hOne} blocks.`) };
       const F = 1 + Math.floor((maxY - g.hOne) / g.floorH);
       const riserZ = stack ? 2 * n + 1 : 0;
       const maxL = Math.max(minL, Math.min(need + 4, maxX - extraX));
-      if (maxX - extraX < minL) return { error: `Chiều dài tối thiểu là ${minL + extraX} khối.` };
+      if (maxX - extraX < minL) return { error: L(`Chiều dài tối thiểu là ${minL + extraX} khối.`, `The minimum length is ${minL + extraX} blocks.`) };
       const step = Math.max(1, Math.floor((maxL - minL) / 200));
       for (let L = minL; L <= maxL; L += step) {
         for (const R of new Set([Math.floor((maxZ - riserZ * 2) / g.W), Math.floor((maxZ - riserZ) / g.W), Math.floor(maxZ / g.W)])) {
@@ -981,7 +990,7 @@
       lay.fits = true;
       return lay;
     }
-    return o.mode === 'limit' ? { error: 'Bài quá dài so với khu vực này. Hãy tăng dài, rộng hoặc cao.' } : null;
+    return o.mode === 'limit' ? { error: L('Bài quá dài so với khu vực này. Hãy tăng dài, rộng hoặc cao.', 'The song is too long for this area. Increase the length, width or height.') } : null;
   }
 
   // ---------------------------------------------------------------- simulator (verification)
@@ -1226,7 +1235,7 @@
     return writeNbt('Schematic', v);
   }
 
-  const api = { INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, analyzeTiming, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
+  const api = { L, setLang: (l) => { lang = l === 'en' ? 'en' : 'vi'; }, getLang: () => lang, instName, partSub, gridName, INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, analyzeTiming, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NB = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1236,12 +1245,16 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const INST = NB.INST, ORDER = NB.INST_ORDER;
+  const L = NB.L, iname = NB.instName;
   const VERSIONS = [
     ['1.21.9 – 1.21.10', 4556], ['1.21.6 – 1.21.8', 4440], ['1.21.5', 4325], ['1.21.4', 4189], ['1.21.2 – 1.21.3', 4082],
     ['1.21 – 1.21.1', 3955], ['1.20.5 – 1.20.6', 3839], ['1.20.3 – 1.20.4', 3700], ['1.20 – 1.20.2', 3465],
   ];
-  $('ver').innerHTML = '<option value="4556">Mới hơn 1.21.10 (26.x…)</option>' + VERSIONS.map(([n, d]) => `<option value="${d}">${n}</option>`).join('');
-  $('ver').value = '3955';
+  const renderVersions = () => {
+    const cur = $('ver').value || '3955';
+    $('ver').innerHTML = `<option value="4556">${L('Mới hơn 1.21.10 (26.x…)', 'Newer than 1.21.10 (26.x…)')}</option>` + VERSIONS.map(([n, d]) => `<option value="${d}">${n}</option>`).join('');
+    $('ver').value = cur;
+  };
 
   let song = null, fileName = 'song', result = null;
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -1256,20 +1269,24 @@
   drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); };
   $('file').onchange = (e) => { if (e.target.files[0]) load(e.target.files[0]); };
 
+  let statusFn = null;
+  const renderStatus = () => { $('status').innerHTML = statusFn ? statusFn() : ''; };
   async function load(f) {
     stop();
     const buf = await f.arrayBuffer();
     try {
       song = /\.nbs$/i.test(f.name) ? NB.parseNbs(buf) : NB.parseMidi(buf);
     } catch (err) {
-      $('status').innerHTML = `<span style="color:var(--bad)">Không đọc được file: ${esc(err.message)}</span>`;
+      statusFn = () => `<span style="color:var(--bad)">${L('Không đọc được file', 'Could not read the file')}: ${esc(err.message)}</span>`; renderStatus();
       return;
     }
     lastKey = '';
     fileName = f.name.replace(/\.[^.]+$/, '').replace(/[^\w\-. ]+/g, '_') || 'song';
     const n = song.parts.reduce((a, p) => a + p.notes.length, 0);
-    if (!n) { $('status').innerHTML = '<span style="color:var(--bad)">File không có nốt nhạc nào.</span>'; return; }
-    $('status').innerHTML = `Đã mở <b>${esc(f.name)}</b>: ${song.parts.length} track, ${n} nốt${song.kind === 'nbs' ? `, tempo NBS ${song.tempo} tick/giây` : ''}.`;
+    if (!n) { statusFn = () => `<span style="color:var(--bad)">${L('File không có nốt nhạc nào.', 'The file has no notes.')}</span>`; renderStatus(); return; }
+    statusFn = () => L(`Đã mở <b>${esc(f.name)}</b>: ${song.parts.length} track, ${n} nốt${song.kind === 'nbs' ? `, tempo NBS ${fmt(song.tempo)} tick/giây` : ''}.`,
+      `Opened <b>${esc(f.name)}</b>: ${song.parts.length} track${song.parts.length === 1 ? '' : 's'}, ${n} notes${song.kind === 'nbs' ? `, NBS tempo ${fmt(song.tempo)} ticks/s` : ''}.`);
+    renderStatus();
     ['balanceCard', 'layoutCard', 'resultCard', 'infoRow'].forEach((id) => $(id).classList.remove('hidden'));
     $('quant').value = '0';
     renderSpeedInfo();
@@ -1280,25 +1297,25 @@
   // ------------------------------------------------ parts table
   function instOptions(sel, kind, isDrum) {
     let h = '';
-    if (kind === 'nbs') h += `<option value="file"${sel === 'file' ? ' selected' : ''}>Giữ như file NBS</option>`;
-    if (isDrum) h += `<option value="auto"${sel === 'auto' ? ' selected' : ''}>Bộ trống tự động</option>`;
-    for (const k of ORDER) h += `<option value="${k}"${sel === k ? ' selected' : ''}>${INST[k].vi} · ${INST[k].block.replace('minecraft:', '')}</option>`;
+    if (kind === 'nbs') h += `<option value="file"${sel === 'file' ? ' selected' : ''}>${L('Giữ như file NBS', 'As in the NBS file')}</option>`;
+    if (isDrum) h += `<option value="auto"${sel === 'auto' ? ' selected' : ''}>${L('Bộ trống tự động', 'Automatic drum kit')}</option>`;
+    for (const k of ORDER) h += `<option value="${k}"${sel === k ? ' selected' : ''}>${iname(k)} · ${INST[k].block.replace('minecraft:', '')}</option>`;
     return h;
   }
   function renderParts() {
     const midi = song.kind === 'midi';
-    let h = `<tr><th></th><th>Track</th><th class="hide-m">Số nốt</th><th>Nhạc cụ · khối bên dưới</th><th>Quãng tám</th>${midi ? '<th>Nốt vượt quãng</th>' : ''}</tr>`;
+    let h = `<tr><th></th><th>Track</th><th class="hide-m">${L('Số nốt', 'Notes')}</th><th>${L('Nhạc cụ · khối bên dưới', 'Instrument · block below')}</th><th>${L('Quãng tám', 'Octave')}</th>${midi ? `<th>${L('Nốt vượt quãng', 'Out-of-range notes')}</th>` : ''}</tr>`;
     song.parts.forEach((p, i) => {
       const oob = NB.outOfRangeCount(p);
       const showOct = !(midi && p.isDrum && p.instrument === 'auto');
       h += `<tr data-i="${i}">
         <td><input type="checkbox" class="en" ${p.enabled ? 'checked' : ''}></td>
-        <td><div>${esc(p.name)}</div><div class="sub">${esc(p.sub)}</div></td>
+        <td><div>${esc(p.name)}</div><div class="sub">${esc(NB.partSub(p))}</div></td>
         <td class="hide-m">${p.notes.length}</td>
         <td><select class="ins">${instOptions(p.instrument, p.kind, p.isDrum)}</select></td>
         <td>${showOct ? `<span class="oct"><button class="om">−</button><span>${p.octave > 0 ? '+' : ''}${p.octave}</span><button class="op">+</button></span>` : '<span class="muted small">—</span>'}
-            ${midi && showOct ? (oob ? ` <span class="badge warn">${oob} nốt ngoài quãng</span>` : ' <span class="badge ok">vừa quãng</span>') : ''}</td>
-        ${midi ? `<td>${p.isDrum && p.instrument === 'auto' ? '<span class="muted small">—</span>' : `<select class="rng"><option value="swap"${p.rangeMode === 'swap' ? ' selected' : ''}>Đổi nhạc cụ (đúng cao độ)</option><option value="fold"${p.rangeMode === 'fold' ? ' selected' : ''}>Gập quãng tám (giữ tiếng)</option></select>`}</td>` : ''}
+            ${midi && showOct ? (oob ? ` <span class="badge warn">${L(`${oob} nốt ngoài quãng`, `${oob} out of range`)}</span>` : ` <span class="badge ok">${L('vừa quãng', 'in range')}</span>`) : ''}</td>
+        ${midi ? `<td>${p.isDrum && p.instrument === 'auto' ? '<span class="muted small">—</span>' : `<select class="rng"><option value="swap"${p.rangeMode === 'swap' ? ' selected' : ''}>${L('Đổi nhạc cụ (đúng cao độ)', 'Switch instrument (same pitch)')}</option><option value="fold"${p.rangeMode === 'fold' ? ' selected' : ''}>${L('Gập quãng tám (giữ tiếng)', 'Fold octave (same sound)')}</option></select>`}</td>` : ''}
       </tr>`;
     });
     $('parts').innerHTML = h;
@@ -1322,7 +1339,7 @@
   // ------------------------------------------------ speed: % of original, or song ticks per second
   // speedPct is the single source of truth; the slider, % box and tick/s box are views of it.
   let speedPct = 100;
-  const fmt = (v, d = 2) => String(Math.round(v * 10 ** d) / 10 ** d).replace('.', ',');
+  const fmt = (v, d = 2) => { const t = String(Math.round(v * 10 ** d) / 10 ** d); return NB.getLang() === 'en' ? t : t.replace('.', ','); };
   const origTps = () => (song && song.timing && song.timing.tps) || 0;
   function setSpeed(pct, from) {
     speedPct = Math.max(10, Math.min(400, pct || 100));
@@ -1347,24 +1364,31 @@
     const tm = song.timing || {};
     document.querySelectorAll('.tpsOnly').forEach((el) => el.classList.toggle('hidden', !tm.tps));
     document.querySelectorAll('.midiGrid').forEach((el) => el.classList.toggle('hidden', tm.source !== 'midi'));
-    $('tpsOrig').textContent = tm.tps ? `Gốc (${fmt(tm.tps)})` : 'Gốc';
+    const orig = L('Gốc', 'Original');
+    $('tpsOrig').textContent = tm.tps ? `${orig} (${fmt(tm.tps)})` : orig;
     let src = '';
-    if (tm.source === 'nbs') src = `Nhịp gốc trong file NBS: <b>${fmt(tm.tps)} tick/giây</b>.`;
+    if (tm.source === 'nbs') src = L(`Nhịp gốc trong file NBS: <b>${fmt(tm.tps)} tick/giây</b>.`, `Original speed in the NBS file: <b>${fmt(tm.tps)} ticks/s</b>.`);
     else if (tm.source === 'midi') {
-      src = `Nhịp gốc của MIDI: <b>${fmt(tm.bpm, 1)} BPM</b>${tm.changes ? ` (có ${tm.changes} lần đổi tempo)` : ''}, lưới nhỏ nhất là <b>${tm.gridName}</b>` +
-        ` → <b>${fmt(tm.tps)} tick/giây</b>` + (tm.fit < 0.98 ? ` <span class="badge warn">chỉ ${Math.round(tm.fit * 100)}% nốt nằm đúng lưới</span>` : '') + '.';
-    } else src = 'File MIDI này tính giờ theo SMPTE nên không có lưới nhịp, chỉ chỉnh được theo %.';
-    $('speedInfo').innerHTML = `<div>${src}</div><div class="muted">Mạch redstone phát <b>10 tick/giây</b> (1 tick redstone = 0,1 giây). ` +
-      `Chọn <b>10</b> để mỗi tick của bài khớp đúng 1 tick redstone; chọn <b>20</b> để bài nhanh gấp đôi, khi đó nốt nằm ở tick lẻ sẽ bị làm tròn.</div><div id="speedFit" style="margin-top:4px"></div>`;
+      src = L(`Nhịp gốc của MIDI: <b>${fmt(tm.bpm, 1)} BPM</b>${tm.changes ? ` (có ${tm.changes} lần đổi tempo)` : ''}, lưới nhỏ nhất là <b>${NB.gridName(tm.k)}</b>`,
+        `Original MIDI speed: <b>${fmt(tm.bpm, 1)} BPM</b>${tm.changes ? ` (${tm.changes} tempo change${tm.changes > 1 ? 's' : ''})` : ''}, finest grid is <b>${NB.gridName(tm.k)}</b>`) +
+        ` → <b>${fmt(tm.tps)} ${L('tick/giây', 'ticks/s')}</b>` + (tm.fit < 0.98 ? ` <span class="badge warn">${L(`chỉ ${Math.round(tm.fit * 100)}% nốt nằm đúng lưới`, `only ${Math.round(tm.fit * 100)}% of notes sit on the grid`)}</span>` : '') + '.';
+    } else src = L('File MIDI này tính giờ theo SMPTE nên không có lưới nhịp, chỉ chỉnh được theo %.', 'This MIDI file uses SMPTE timing, so it has no beat grid; only % speed is available.');
+    $('speedInfo').innerHTML = `<div>${src}</div><div class="muted">` + L(`Mạch redstone phát <b>10 tick/giây</b> (1 tick redstone = 0,1 giây). ` +
+      `Chọn <b>10</b> để mỗi tick của bài khớp đúng 1 tick redstone; chọn <b>20</b> để bài nhanh gấp đôi, khi đó nốt nằm ở tick lẻ sẽ bị làm tròn.`,
+      `Redstone circuits play at <b>10 ticks/s</b> (1 redstone tick = 0.1 s). ` +
+      `Pick <b>10</b> so every song tick lands on exactly one redstone tick; pick <b>20</b> to play twice as fast, in which case notes on odd ticks get rounded.`) + `</div><div id="speedFit" style="margin-top:4px"></div>`;
   }
   function renderSpeedFit(b) {
     const el = $('speedFit'); if (!el) return;
-    const tps = origTps() ? ` (đang phát ${fmt(origTps() * speedPct / 100)} tick/giây)` : '';
-    if (!b.offTick) { el.innerHTML = `<span class="badge ok">✓ Mọi nốt rơi đúng tick redstone${tps}</span>` + (b.merged ? ` <span class="badge">${b.merged} nốt trùng bị gộp</span>` : ''); return; }
-    el.innerHTML = `<span class="badge warn">${b.offTick}/${b.totalNotes} nốt không rơi đúng tick redstone${tps}, bị làm tròn lệch tối đa ${fmt(b.maxOff * 1000, 0)} ms</span>` +
-      (b.merged ? ` <span class="badge">${b.merged} nốt trùng bị gộp</span>` : '') +
-      (song.timing && song.timing.tps && Math.abs(origTps() * speedPct / 100 - 10) > 1e-6 ? ' <span class="muted">Thử chọn 10 tick/giây.</span>' : '') +
-      (song.timing && song.timing.source === 'midi' && $('quant').value === '0' ? ' <span class="muted">Hoặc bật "Căn nốt vào lưới".</span>' : '');
+    const cur = fmt(origTps() * speedPct / 100);
+    const tps = origTps() ? L(` (đang phát ${cur} tick/giây)`, ` (playing at ${cur} ticks/s)`) : '';
+    const merged = b.merged ? ` <span class="badge">${L(`${b.merged} nốt trùng bị gộp`, `${b.merged} duplicate notes merged`)}</span>` : '';
+    if (!b.offTick) { el.innerHTML = `<span class="badge ok">✓ ${L('Mọi nốt rơi đúng tick redstone', 'Every note lands on a redstone tick')}${tps}</span>` + merged; return; }
+    const ms = fmt(b.maxOff * 1000, 0);
+    el.innerHTML = `<span class="badge warn">${L(`${b.offTick}/${b.totalNotes} nốt không rơi đúng tick redstone${tps}, bị làm tròn lệch tối đa ${ms} ms`,
+      `${b.offTick}/${b.totalNotes} notes miss a redstone tick${tps} and are rounded by up to ${ms} ms`)}</span>` + merged +
+      (song.timing && song.timing.tps && Math.abs(origTps() * speedPct / 100 - 10) > 1e-6 ? ` <span class="muted">${L('Thử chọn 10 tick/giây.', 'Try 10 ticks/s.')}</span>` : '') +
+      (song.timing && song.timing.source === 'midi' && $('quant').value === '0' ? ` <span class="muted">${L('Hoặc bật "Căn nốt vào lưới".', 'Or turn on "Snap notes to grid".')}</span>` : '');
   }
   ['transpose', 'lanes', 'top', 'stack', 'mode', 'maxX', 'maxZ', 'maxY', 'ver'].forEach((id) => { $(id).onchange = recompute; });
   const syncMode = () => document.querySelectorAll('.limitOnly').forEach((el) => el.classList.toggle('hidden', $('mode').value !== 'limit'));
@@ -1385,7 +1409,7 @@
     const built = NB.buildSlots(song, { tempo, transpose: +$('transpose').value || 0, quantize: $('quant').value === '1' });
     const { slots, folded, swapped, totalNotes } = built;
     renderSpeedFit(built);
-    if (!slots.length) { $('stats').innerHTML = '<div class="muted">Chưa có nốt nào được bật.</div>'; result = null; draw(); return; }
+    if (!slots.length) { $('stats').innerHTML = `<div class="muted">${L('Chưa có nốt nào được bật.', 'No notes are enabled.')}</div>`; result = null; draw(); return; }
     const top = $('top').value === '1';
     let lanes = $('lanes').value;
     let need = 1;
@@ -1396,7 +1420,7 @@
     const lay = NB.autoLayout(slots, opts);
     if (!lay || lay.error) {
       $('stats').innerHTML = '';
-      $('warns').innerHTML = `<div class="badge bad">${esc(lay && lay.error ? lay.error : 'Không xếp được mạch với kích thước này. Hãy tăng chiều dài.')}</div>`;
+      $('warns').innerHTML = `<div class="badge bad">${esc(lay && lay.error ? lay.error : L('Không xếp được mạch với kích thước này. Hãy tăng chiều dài.', 'Could not fit the circuit in this size. Increase the length.'))}</div>`;
       result = null; draw(); update3d(); return;
     }
     const v = NB.verify(lay, slots);
@@ -1405,23 +1429,26 @@
     const nb = lay.notePos.length;
     const stat = (k, val, cls = '') => `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${val}</div></div>`;
     $('stats').innerHTML =
-      stat('Kích thước (X × Y × Z)', `${lay.size.x} × ${lay.size.y} × ${lay.size.z}`) +
-      stat('Thời lượng', `${Math.floor(dur / 60)}:${String(Math.round(dur % 60)).padStart(2, '0')}`) +
+      stat(L('Kích thước (X × Y × Z)', 'Size (X × Y × Z)'), `${lay.size.x} × ${lay.size.y} × ${lay.size.z}`) +
+      stat(L('Thời lượng', 'Duration'), `${Math.floor(dur / 60)}:${String(Math.round(dur % 60)).padStart(2, '0')}`) +
       stat('Note block', nb) +
-      stat('Hàng · làn · tầng', `${lay.rows} · ${lay.lanes} · ${lay.floors}`) +
-      stat('Nốt bị lược (quá dày)', lay.dropped, 'small') +
-      stat('Kiểm tra mạch', v.ok ? '<span style="color:var(--acc)">✓ Đúng nhịp</span>' : '<span style="color:var(--bad)">✗ Lỗi</span>', 'small');
+      stat(L('Hàng · làn · tầng', 'Rows · lanes · floors'), `${lay.rows} · ${lay.lanes} · ${lay.floors}`) +
+      stat(L('Nốt bị lược (quá dày)', 'Dropped notes (too dense)'), lay.dropped, 'small') +
+      stat(L('Kiểm tra mạch', 'Circuit check'), v.ok ? `<span style="color:var(--acc)">✓ ${L('Đúng nhịp', 'On time')}</span>` : `<span style="color:var(--bad)">✗ ${L('Lỗi', 'Error')}</span>`, 'small');
     const w = [];
-    if (lay.dropped) w.push(`<span class="badge warn">${lay.dropped} nốt bị lược vì có hơn ${lay.lanes * (top ? 3 : 2)} nốt kêu cùng lúc. Bài này cần ${need} làn${need > 3 ? ' (tối đa 3)' : ''}; giữ lại nốt cao nhất, thấp nhất và trống chính.</span>`);
-    if (folded) w.push(`<span class="badge">${folded} nốt được gập quãng tám cho vừa note block</span>`);
-    if (swapped) w.push(`<span class="badge">${swapped} nốt được đổi nhạc cụ để giữ đúng cao độ</span>`);
-    if (lay.stretches) w.push(`<span class="badge warn">${lay.stretches} chỗ chuyển tầng bị chậm thêm tổng cộng ${(lay.stretchTicks / 10).toFixed(1)} giây vì cột đuốc cần thời gian; các đoạn khác vẫn đúng nhịp.</span>`);
-    if (lay.floors > 1) w.push(`<span class="badge">Mạch có ${lay.floors} tầng, nối bằng cột đuốc redstone ở mép mạch</span>`);
-    if (!v.ok) w.push(`<span class="badge bad">Mô phỏng phát hiện lỗi mạch, đừng dùng file này và báo lại cho mình nhé.</span>`);
-    if (lay.mats.sand) w.push(`<span class="badge">Có ${lay.mats.sand} khối cát: đặt mạch trên mặt đất để cát không rơi</span>`);
+    const maxN = lay.lanes * (top ? 3 : 2), stS = fmt(lay.stretchTicks / 10, 1);
+    if (lay.dropped) w.push(`<span class="badge warn">${L(`${lay.dropped} nốt bị lược vì có hơn ${maxN} nốt kêu cùng lúc. Bài này cần ${need} làn${need > 3 ? ' (tối đa 3)' : ''}; giữ lại nốt cao nhất, thấp nhất và trống chính.`,
+      `${lay.dropped} notes were dropped because more than ${maxN} play at once. This song needs ${need} lanes${need > 3 ? ' (max 3)' : ''}; the highest, lowest and main drum notes are kept.`)}</span>`);
+    if (folded) w.push(`<span class="badge">${L(`${folded} nốt được gập quãng tám cho vừa note block`, `${folded} notes folded by an octave to fit the note block range`)}</span>`);
+    if (swapped) w.push(`<span class="badge">${L(`${swapped} nốt được đổi nhạc cụ để giữ đúng cao độ`, `${swapped} notes switched instrument to keep their pitch`)}</span>`);
+    if (lay.stretches) w.push(`<span class="badge warn">${L(`${lay.stretches} chỗ chuyển tầng bị chậm thêm tổng cộng ${stS} giây vì cột đuốc cần thời gian; các đoạn khác vẫn đúng nhịp.`,
+      `${lay.stretches} floor change${lay.stretches > 1 ? 's add' : ' adds'} ${stS} s in total because torch towers take time; everything else stays on time.`)}</span>`);
+    if (lay.floors > 1) w.push(`<span class="badge">${L(`Mạch có ${lay.floors} tầng, nối bằng cột đuốc redstone ở mép mạch`, `The circuit has ${lay.floors} floors, linked by redstone torch towers at the edge`)}</span>`);
+    if (!v.ok) w.push(`<span class="badge bad">${L('Mô phỏng phát hiện lỗi mạch, đừng dùng file này và báo lại cho mình nhé.', 'The simulation found a circuit error. Please don\'t use this file, and report it.')}</span>`);
+    if (lay.mats.sand) w.push(`<span class="badge">${L(`Có ${lay.mats.sand} khối cát: đặt mạch trên mặt đất để cát không rơi`, `${lay.mats.sand} sand blocks: place the circuit on the ground so the sand doesn't fall`)}</span>`);
     $('warns').innerHTML = w.join(' ');
     const ls = $('layerSel'); const prev = ls.value;
-    ls.innerHTML = '<option value="all">Nhìn từ trên</option>' + Array.from({ length: lay.size.y }, (_, y) => `<option value="${y}">Lớp y=${y}</option>`).join('');
+    ls.innerHTML = `<option value="all">${L('Nhìn từ trên', 'Top view')}</option>` + Array.from({ length: lay.size.y }, (_, y) => `<option value="${y}">${L('Lớp', 'Layer')} y=${y}</option>`).join('');
     ls.value = [...ls.options].some((o) => o.value === prev) ? prev : 'all'; layer = ls.value;
     renderMats();
     draw();
@@ -1431,10 +1458,10 @@
   function renderMats() {
     const m = result.lay.mats;
     const label = {
-      note_block: 'Note block', repeater: 'Bộ lặp (repeater)', redstone_torch: 'Đuốc redstone', redstone_wire: 'Bột redstone', stone_button: 'Nút đá',
-      smooth_stone: 'Đá nhẵn (nền)', stone_bricks: 'Gạch đá (khối dẫn)',
+      note_block: 'Note block', repeater: L('Bộ lặp (repeater)', 'Repeater'), redstone_torch: L('Đuốc redstone', 'Redstone torch'), redstone_wire: L('Bột redstone', 'Redstone dust'),
+      stone_button: L('Nút đá', 'Stone button'), smooth_stone: L('Đá nhẵn (nền)', 'Smooth stone (floor)'), stone_bricks: L('Gạch đá (khối dẫn)', 'Stone bricks (signal line)'),
     };
-    const instOf = {}; ORDER.forEach((k) => { instOf[INST[k].block.replace('minecraft:', '')] = INST[k].vi; });
+    const instOf = {}; ORDER.forEach((k) => { instOf[INST[k].block.replace('minecraft:', '')] = iname(k); });
     const rows = Object.entries(m).sort((a, b) => b[1] - a[1]).map(([k, n]) => {
       const st = n >= 64 ? ` <span class="muted small">(${Math.floor(n / 64)} stack${n % 64 ? ' + ' + (n % 64) : ''})</span>` : '';
       return `<tr><td>${label[k] || k}${instOf[k] ? ` <span class="muted small">→ ${instOf[k]}</span>` : ''}</td><td style="text-align:right">${n}${st}</td></tr>`;
@@ -1510,9 +1537,9 @@
       }
       if (cs >= 8) { ctx.strokeStyle = '#0005'; ctx.lineWidth = 1; ctx.strokeRect(px + .5, pz + .5, cs - 1, cs - 1); }
     }
-    $('legend').innerHTML = [...used].map((k) => `<span><i style="background:${INST[k].color}"></i>${INST[k].vi} · ${INST[k].block.replace('minecraft:', '')}</span>`).join('') +
-      `<span><i style="background:#5a2b27"></i>Repeater (số = độ trễ)</span><span><i style="background:#c22a1e"></i>Bột redstone</span><span><i style="background:#5c606a;border-color:#5fcf65"></i>Nút bấm bắt đầu</span>` +
-      (layer === 'all' ? '<span class="muted">Ô viền trắng = note block ở tầng trên (y=2)</span>' : '');
+    $('legend').innerHTML = [...used].map((k) => `<span><i style="background:${INST[k].color}"></i>${iname(k)} · ${INST[k].block.replace('minecraft:', '')}</span>`).join('') +
+      `<span><i style="background:#5a2b27"></i>${L('Repeater (số = độ trễ)', 'Repeater (number = delay)')}</span><span><i style="background:#c22a1e"></i>${L('Bột redstone', 'Redstone dust')}</span><span><i style="background:#5c606a;border-color:#5fcf65"></i>${L('Nút bấm bắt đầu', 'Start button')}</span>` +
+      (layer === 'all' ? `<span class="muted">${L('Ô viền trắng = note block ở tầng trên (y=2)', 'White outline = upper note block (y=2)')}</span>` : '');
   }
 
   // tooltip
@@ -1526,8 +1553,8 @@
     for (let y = result.lay.size.y - 1; y >= 0; y--) {
       const b = result.lay.cells.get(x + ',' + y + ',' + z); if (!b) continue;
       let t = `y=${y}: ` + b.name.replace('minecraft:', '');
-      if (b.name === 'minecraft:note_block') { const I = INST[b.props.instrument]; t = `y=${y}: note block · ${I.vi} · bấm ${b.props.note} lần${I.perc ? '' : ' (' + noteName(I.low + +b.props.note) + ')'}`; }
-      if (b.name === 'minecraft:repeater') t += ` · trễ ${b.props.delay}`;
+      if (b.name === 'minecraft:note_block') { const I = INST[b.props.instrument]; t = `y=${y}: note block · ${iname(b.props.instrument)} · ${L(`bấm ${b.props.note} lần`, `${b.props.note} clicks`)}${I.perc ? '' : ' (' + noteName(I.low + +b.props.note) + ')'}`; }
+      if (b.name === 'minecraft:repeater') t += ` · ${L('trễ', 'delay')} ${b.props.delay}`;
       lines.push(t);
     }
     if (lines.length === 1) { tip.style.display = 'none'; return; }
@@ -1568,13 +1595,13 @@
   }
   async function download(kind) {
     if (!result) return;
-    const meta = { dataVersion: +$('ver').value, name: (song.title || fileName).slice(0, 60), author: 'Note Block Song Builder', description: `Từ ${fileName}. Bấm nút đá ở đầu mạch để phát.` };
+    const meta = { dataVersion: +$('ver').value, name: (song.title || fileName).slice(0, 60), author: 'Note Block Song Builder', description: L(`Từ ${fileName}. Bấm nút đá ở đầu mạch để phát.`, `From ${fileName}. Press the stone button at the start of the circuit to play.`) };
     const raw = kind === 'lite' ? NB.toLitematic(result.lay, meta) : NB.toSchem(result.lay, meta);
     const gz = await gzip(raw);
     const fname = fileName + (kind === 'lite' ? '.litematic' : '.schem');
     if (dlCap) {
       try { await dlCap.save({ filename: fname + '.zip', data: makeZip([{ name: fname, data: gz }]) }); }
-      catch (err) { if (err && err.code !== 'declined') $('playInfo').textContent = 'Không tải được file: ' + (err.message || err.code); }
+      catch (err) { if (err && err.code !== 'declined') $('playInfo').textContent = L('Không tải được file: ', 'Download failed: ') + (err.message || err.code); }
       return;
     }
     const a = document.createElement('a');
@@ -1624,7 +1651,7 @@
   }
   function stop() {
     if (playing) { playing.master.disconnect(); cancelAnimationFrame(playing.raf); playing = null; }
-    $('play').textContent = '▶ Nghe thử'; $('prog').style.width = '0'; $('playInfo').textContent = '';
+    $('play').textContent = L('▶ Nghe thử', '▶ Preview audio'); $('prog').style.width = '0'; $('playInfo').textContent = '';
   }
   $('play').onclick = () => {
     if (playing) { stop(); return; }
@@ -1648,12 +1675,12 @@
       }
       const el = Math.max(0, now - t0);
       $('prog').style.width = Math.min(100, el / total * 100) + '%';
-      $('playInfo').textContent = `${el.toFixed(1)} / ${total.toFixed(1)} giây`;
+      $('playInfo').textContent = `${el.toFixed(1)} / ${total.toFixed(1)} ${L('giây', 's')}`;
       if (el > total) { stop(); return; }
       playing.raf = requestAnimationFrame(sched);
     };
     playing = { master, raf: 0 };
-    $('play').textContent = '⏹ Dừng';
+    $('play').textContent = L('⏹ Dừng', '⏹ Stop');
     sched();
   };
 
@@ -1667,7 +1694,7 @@
     const tryLoad = (src) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
     threeP = tryLoad('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js')
       .catch(() => tryLoad('three.min.js'))
-      .catch(() => { threeP = null; throw new Error('Không tải được thư viện 3D (cần mạng).'); });
+      .catch(() => { threeP = null; throw new Error(L('Không tải được thư viện 3D (cần mạng).', 'Could not load the 3D library (needs internet).')); });
     return threeP;
   }
 
@@ -1711,7 +1738,7 @@
 
   async function show3d() {
     if (!result) { if (V.root) { disposeGroup(V.root); V.root = null; } return; }
-    try { $('v3msg').textContent = window.THREE ? '' : 'Đang tải 3D…'; await loadThree(); }
+    try { $('v3msg').textContent = window.THREE ? '' : L('Đang tải 3D…', 'Loading 3D…'); await loadThree(); }
     catch (e) { $('v3msg').textContent = e.message; return; }
     $('v3msg').textContent = '';
     if (!V.ready) init3d();
@@ -1924,11 +1951,11 @@
     const speed = +$('simSpeed').value;
     const order = V.noteItems.filter((n) => n.hit !== Infinity).sort((a, b) => a.hit - b.hit);
     V.sim = { start: actx.currentTime + 0.2, speed, master, comp, order, next: 0, nextP: 0, sound: $('simSound').checked };
-    $('simPlay').textContent = '⏸ Dừng mô phỏng';
+    $('simPlay').textContent = L('⏸ Dừng mô phỏng', '⏸ Stop simulation');
   }
   function simStop() {
     if (V.sim) { V.sim.master.disconnect(); V.sim = null; }
-    $('simPlay').textContent = '▶ Mô phỏng trong game';
+    $('simPlay').textContent = L('▶ Mô phỏng trong game', '▶ Simulate in game');
     $('simInfo').textContent = '';
     if (V.ready && V.dust) paintState(-1);
   }
@@ -1954,7 +1981,7 @@
       if (lastHit && $('simFollow').checked) V.followTo = new THREE.Vector3(lastHit.o.x + 0.5, lastHit.o.y + 0.5, lastHit.o.z + 0.5);
       paintState(t);
       const tt = Math.max(0, t) / 10;
-      $('simInfo').textContent = `${tt.toFixed(1)} / ${(V.end / 10).toFixed(1)} giây`;
+      $('simInfo').textContent = `${tt.toFixed(1)} / ${(V.end / 10).toFixed(1)} ${L('giây', 's')}`;
       if (t > V.end) simStop();
     }
     if (V.followTo && V.sim) V.target.lerp(V.followTo, 0.06);
@@ -2017,12 +2044,39 @@
     const hit = V.ray.intersectObject(V.noteMesh)[0];
     if (!hit) { tip.style.display = 'none'; return; }
     const n = V.noteItems[hit.instanceId]; const I = INST[n.inst];
-    tip.textContent = `Note block · ${I.vi}\nKhối dưới: ${I.block.replace('minecraft:', '')}\nBấm chuột phải ${n.click} lần${I.perc ? '' : ' (' + noteName(I.low + n.click) + ')'}\nVị trí x=${n.o.x} y=${n.o.y} z=${n.o.z}`;
+    tip.textContent = `Note block · ${NB.instName(n.inst)}\n${L('Khối dưới', 'Block below')}: ${I.block.replace('minecraft:', '')}\n${L(`Bấm chuột phải ${n.click} lần`, `Right-click ${n.click} times`)}${I.perc ? '' : ' (' + noteName(I.low + n.click) + ')'}\n${L('Vị trí', 'Position')} x=${n.o.x} y=${n.o.y} z=${n.o.z}`;
     tip.style.display = 'block'; tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
   }
 
+  const simLabel = () => { $('simPlay').textContent = V.sim ? L('⏸ Dừng mô phỏng', '⏸ Stop simulation') : L('▶ Mô phỏng trong game', '▶ Simulate in game'); };
   function update3d() { V.dirty = true; if (V.active) show3d(); }
 
+
+  // ------------------------------------------------ language
+  // Static text: Vietnamese is in the markup, English in data-en / data-en-title.
+  function applyLang(l) {
+    NB.setLang(l);
+    try { localStorage.setItem('nbsb-lang', l); } catch (e) { /* ignore */ }
+    document.documentElement.lang = l;
+    document.querySelectorAll('[data-en]').forEach((el) => {
+      if (el._vi == null) el._vi = el.innerHTML;
+      el.innerHTML = l === 'en' ? el.dataset.en : el._vi;
+    });
+    document.querySelectorAll('[data-en-title]').forEach((el) => {
+      if (el._viTitle == null) el._viTitle = el.title;
+      el.title = l === 'en' ? el.dataset.enTitle : el._viTitle;
+    });
+    document.querySelectorAll('#langSeg button').forEach((b) => b.classList.toggle('on', b.dataset.l === l));
+    renderVersions();
+    renderStatus();
+    if (!playing) $('play').textContent = L('▶ Nghe thử', '▶ Preview audio');
+    simLabel();
+    if (song) { renderSpeedInfo(); renderParts(); setSpeed(speedPct); lastKey = ''; result = null; recompute(); }
+  }
+  $('langSeg').onclick = (e) => { const l = e.target.dataset.l; if (l) applyLang(l); };
+  let startLang = 'vi';
+  try { startLang = localStorage.getItem('nbsb-lang') || ((navigator.language || '').toLowerCase().startsWith('vi') ? 'vi' : 'en'); } catch (e) { /* ignore */ }
+  applyLang(startLang);
 })();
 </script>
 </body>

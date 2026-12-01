@@ -251,3 +251,18 @@ test('quantize snaps off-grid MIDI notes onto the grid', () => {
   assert.equal(tight.offTick, 0);
   assert.deepEqual(tight.slots.map((s) => s.rt), [...Array(32).keys()]);
 });
+
+// ------------------------------------------------------------------ language
+test('messages follow the selected language', () => {
+  try {
+    NB.setLang('en');
+    assert.throws(() => NB.parseMidi(new Uint8Array(32).buffer), /Not a valid MIDI file/);
+    assert.equal(NB.instName('snare'), 'Snare drum');
+    assert.equal(NB.partSub(NB.parseMidi(drums).parts.find((p) => p.isDrum)), 'Drums (channel 10)');
+    const { lay } = build(NB.parseMidi(longSong), { lanes: 1, mode: 'limit', maxX: 20, maxZ: 6, maxY: 4 });
+    assert.match(lay.error, /blocks|too long/);
+    NB.setLang('vi');
+    assert.equal(NB.instName('snare'), 'Trống snare');
+    assert.equal(NB.gridName(4), 'móc kép (1/16)');
+  } finally { NB.setLang('vi'); }
+});

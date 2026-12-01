@@ -18,7 +18,7 @@ Biến file **MIDI** (`.mid`) hoặc **Open Note Block Studio** (`.nbs`) thành 
 - **`.litematic`** cho Litematica
 - **`.schem`** cho WorldEdit
 
-Mọi thứ chạy ngay trong trình duyệt, file nhạc không được tải lên đâu cả.
+Mọi thứ chạy ngay trong trình duyệt, file nhạc không được tải lên đâu cả. Giao diện có tiếng Việt và tiếng Anh (nút VI / EN ở đầu trang).
 
 ### Phiên bản Minecraft
 
@@ -54,7 +54,7 @@ Turn a **MIDI** (`.mid`) or **Open Note Block Studio** (`.nbs`) file into a work
 - **`.litematic`** for Litematica
 - **`.schem`** for WorldEdit
 
-Everything runs in your browser. Your music files are never uploaded. (The interface is in Vietnamese.)
+Everything runs in your browser. Your music files are never uploaded. The interface is available in English and Vietnamese (EN / VI switch at the top).
 
 ### Minecraft versions
 
