@@ -1,0 +1,11 @@
+{
+  "name": "fishyu-noteblock",
+  "private": true,
+  "description": "MIDI / NBS to Minecraft note block circuits (.litematic / .schem), in the browser",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
