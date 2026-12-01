@@ -195,3 +195,59 @@ test('schem round-trips every block', () => {
   assert.deepEqual(dec.size, lay.size);
   assert.deepEqual(dec.out, cellsAsStates(lay));
 });
+
+// ------------------------------------------------------------------ timing (song ticks per second)
+const pct = (song, tps) => 100 * tps / song.timing.tps;
+
+test('NBS timing reports the file tempo', () => {
+  const song = NB.parseNbs(makeNbs([{ tick: 0, layer: 0, ins: 0, key: 45 }, { tick: 3, layer: 0, ins: 0, key: 46 }], { tempo: 12.5 }));
+  assert.equal(song.timing.source, 'nbs');
+  assert.equal(song.timing.tps, 12.5);
+});
+
+test('MIDI timing finds BPM and the coarsest grid the notes sit on', () => {
+  const eighths = NB.parseMidi(makeMidi([{ ch: 0, notes: [...Array(16).keys()].map((i) => ({ beat: i / 2, pitch: 60 })) }], { bpm: 120 }));
+  assert.equal(eighths.timing.bpm, 120);
+  assert.equal(eighths.timing.k, 2);
+  assert.equal(eighths.timing.tps, 4);
+  const triplets = NB.parseMidi(makeMidi([{ ch: 0, notes: [...Array(12).keys()].map((i) => ({ beat: i / 3, pitch: 60 })) }], { bpm: 90 }));
+  assert.equal(triplets.timing.k, 3);
+  assert.equal(triplets.timing.tps, 4.5);
+  assert.equal(triplets.timing.changes, 0);
+  assert.equal(NB.parseMidi(tempoChange).timing.changes, 1);
+});
+
+test('10 song ticks per second puts every note exactly on a redstone tick', () => {
+  const nbsSong = NB.parseNbs(makeNbs([...Array(30).keys()].map((i) => ({ tick: i * 3 + (i % 2), layer: 0, ins: 0, key: 40 + (i % 20) })), { tempo: 12.5 }));
+  const midiSong = NB.parseMidi(makeMidi([{ ch: 0, notes: [...Array(32).keys()].map((i) => ({ beat: i / 4, pitch: 60 + (i % 12) })) }], { bpm: 113 }));
+  for (const song of [nbsSong, midiSong]) {
+    const at10 = NB.buildSlots(song, { tempo: pct(song, 10) });
+    assert.equal(at10.offTick, 0);
+    // song tick i lands on redstone tick i
+    const ticks = song.kind === 'nbs' ? song.parts[0].notes.map((n) => n.tk) : song.parts[0].notes.map((n) => n.tk / song.timing.gridTicks);
+    assert.deepEqual(at10.slots.map((s) => s.rt), [...new Set(ticks.map((t) => t - ticks[0]))]);
+    // the original speed of these songs does not line up with 0.1 s
+    assert.ok(NB.buildSlots(song, { tempo: 100 }).offTick > 0);
+  }
+});
+
+test('20 song ticks per second rounds notes on odd ticks', () => {
+  const song = NB.parseNbs(makeNbs([...Array(20).keys()].map((i) => ({ tick: i, layer: 0, ins: 0, key: 45 })), { tempo: 10 }));
+  const at20 = NB.buildSlots(song, { tempo: pct(song, 20) });
+  assert.equal(at20.offTick, 10);
+  assert.ok(Math.abs(at20.maxOff - 0.05) < 1e-9);
+  // a note on every tick at 20 t/s means two notes per redstone tick: the repeated note merges
+  assert.equal(at20.merged, 9);
+  assert.equal(NB.buildSlots(song, { tempo: pct(song, 10) }).merged, 0);
+});
+
+test('quantize snaps off-grid MIDI notes onto the grid', () => {
+  // sixteenth notes nudged slightly off the grid, like a live recording
+  const song = NB.parseMidi(makeMidi([{ ch: 0, notes: [...Array(32).keys()].map((i) => ({ beat: 1 + i / 4 + (i % 3 - 1) * 0.012, pitch: 60 + (i % 12) })) }], { bpm: 150 }));
+  assert.equal(song.timing.k, 4);
+  const loose = NB.buildSlots(song, { tempo: pct(song, 10) });
+  const tight = NB.buildSlots(song, { tempo: pct(song, 10), quantize: true });
+  assert.ok(loose.offTick > 0);
+  assert.equal(tight.offTick, 0);
+  assert.deepEqual(tight.slots.map((s) => s.rt), [...Array(32).keys()]);
+});

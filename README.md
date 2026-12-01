@@ -29,6 +29,7 @@ Chọn phiên bản trong menu trước khi tải file: Java **1.20 → 1.21.10*
 - Tự chọn nhạc cụ theo track MIDI, tự chọn quãng tám tốt nhất, nốt vượt quãng thì đổi nhạc cụ (giữ đúng cao độ) hoặc gập quãng tám
 - Đọc file `.nbs` đã cân bằng sẵn trong Note Block Studio
 - Chỉnh tốc độ bài, dịch tông, bật/tắt từng track
+- Xem nhịp gốc của bài (tick/giây của NBS, hoặc BPM + lưới nốt của MIDI) và chỉnh ngay về **10 tick/giây** (mỗi tick của bài = đúng 1 tick redstone) hoặc **20 tick/giây**; app báo bao nhiêu nốt bị làm tròn và có thể căn nốt MIDI vào lưới
 - 1–3 làn song song (tối đa 9 nốt kêu cùng lúc), có/không có note block tầng trên
 - Xếp mạch: gập rắn gọn gần vuông, giới hạn dài × rộng, hoặc một hàng thẳng
 - Vừa khu vực dài × rộng × cao: bài dài sẽ tự leo lên tầng trên bằng cột đuốc redstone
@@ -64,6 +65,7 @@ Pick your version in the menu before downloading: Java **1.20 → 1.21.10** and 
 - Picks instruments per MIDI track and the best octave; out-of-range notes switch to another instrument at the same pitch, or fold by an octave
 - Reads `.nbs` songs already arranged in Note Block Studio
 - Tempo, transpose, per-track on/off
+- See the song's original speed (NBS ticks per second, or MIDI BPM + note grid) and set it to **10 ticks/s** (one song tick = exactly one redstone tick) or **20 ticks/s**; the app reports how many notes get rounded and can snap MIDI notes to the grid
 - 1–3 parallel lanes (up to 9 simultaneous notes), optional upper note block row
 - Layouts: compact near-square snake, fixed length × width, or one straight line
 - Fit inside a length × width × height box: long songs climb to new floors with redstone torch towers
