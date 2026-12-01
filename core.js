@@ -158,11 +158,13 @@
           instrument: drum ? 'auto' : gmToInst(prog), octave: 0, rangeMode: 'swap',
         });
       }
-      parts.get(key).notes.push({ t: toSec(nt.tick), pitch: nt.n, vel: nt.v });
+      parts.get(key).notes.push({ t: toSec(nt.tick), tk: nt.tick, pitch: nt.n, vel: nt.v });
     }
     const list = [...parts.values()];
     list.forEach((pt) => { if (!pt.isDrum) pt.octave = bestOctave(pt, pt.instrument); });
-    return { kind: 'midi', title: '', parts: list };
+    const song = { kind: 'midi', title: '', parts: list, tpq, tickToSec: toSec, tempoMap: tm.map((x) => ({ tick: x.tick, bpm: 60e6 / x.us })) };
+    song.timing = analyzeTiming(song);
+    return song;
   }
 
   // ---------------------------------------------------------------- NBS parser
@@ -214,14 +216,58 @@
     for (const n of raw) {
       if (n.vel === 0) continue;
       const inst = INST_ORDER[n.ins] || 'harp';
-      parts[n.layer].notes.push({ t: n.tick / tempo, key: n.key + Math.round(n.pitch / 100), inst, vel: n.vel });
+      parts[n.layer].notes.push({ t: n.tick / tempo, tk: n.tick, key: n.key + Math.round(n.pitch / 100), inst, vel: n.vel });
     }
     parts.forEach((pt) => {
       const c = {};
       pt.notes.forEach((n) => { c[n.inst] = (c[n.inst] || 0) + 1; });
       pt.sub = Object.keys(c).map((k) => INST[k].vi).join(', ');
     });
-    return { kind: 'nbs', title: title || '', author, tempo, parts: parts.filter((pt) => pt.notes.length) };
+    const song = { kind: 'nbs', title: title || '', author, tempo, parts: parts.filter((pt) => pt.notes.length) };
+    song.timing = analyzeTiming(song);
+    return song;
+  }
+
+  // ---------------------------------------------------------------- timing
+  // A redstone circuit plays on a 0.1 s grid (1 redstone tick = 2 game ticks = 100 ms), i.e. 10 ticks per second.
+  // A song's own grid ("song ticks") is the NBS tick, or for MIDI the finest note value its notes sit on.
+  // Playing the song at 10 song ticks per second maps every song tick to exactly one redstone tick.
+  const GRIDS = [
+    [1, 'nốt đen (1/4)'], [2, 'móc đơn (1/8)'], [3, 'chùm ba 1/8'], [4, 'móc kép (1/16)'], [6, 'chùm ba 1/16'],
+    [8, 'móc ba (1/32)'], [12, 'chùm ba 1/32'], [16, 'móc tư (1/64)'], [24, 'chùm ba 1/64'], [32, '1/128'],
+  ];
+  function analyzeTiming(song) {
+    const all = song.parts.flatMap((p) => p.notes);
+    if (song.kind === 'nbs') return { source: 'nbs', tps: song.tempo, fit: 1, changes: 0 };
+    const tpq = song.tpq;
+    if (!tpq || !all.length) return { source: 'time', tps: null, fit: 0, changes: 0 };
+    // main tempo = the one that lasts longest (in MIDI ticks) over the notes
+    const tm = song.tempoMap;
+    const lastTk = all.reduce((m, n) => Math.max(m, n.tk), 0);
+    const span = new Map();
+    tm.forEach((x, i) => {
+      const end = i + 1 < tm.length ? tm[i + 1].tick : Math.max(lastTk, x.tick + 1);
+      const len = Math.max(0, Math.min(end, lastTk + 1) - x.tick);
+      const k = Math.round(x.bpm * 100) / 100;
+      span.set(k, (span.get(k) || 0) + len);
+    });
+    const bpm = [...span.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    const tol = Math.max(1, Math.round(tpq / 96));
+    const fitOf = (k) => {
+      const g = tpq / k;
+      let ok = 0;
+      for (const n of all) { const r = n.tk / g; if (Math.abs(n.tk - Math.round(r) * g) <= tol) ok++; }
+      return ok / all.length;
+    };
+    let pick = null;
+    for (const [k, name] of GRIDS) {
+      if (tpq / k < 1) break;
+      const fit = fitOf(k);
+      if (fit >= 0.98) { pick = { k, name, fit }; break; }
+    }
+    if (!pick) pick = { k: 4, name: GRIDS[3][1], fit: fitOf(4) };
+    const changes = new Set(tm.map((x) => Math.round(x.bpm * 100) / 100)).size - 1;
+    return { source: 'midi', bpm, k: pick.k, gridName: pick.name, gridTicks: tpq / pick.k, fit: pick.fit, tps: Math.round(bpm / 60 * pick.k * 1000) / 1000, changes };
   }
 
   // ---------------------------------------------------------------- balancing
@@ -261,6 +307,7 @@
     const factor = 100 / (o.tempo || 100);
     const raw = [];
     let folded = 0, swapped = 0;
+    const grid = song.kind === 'midi' && song.timing && song.timing.gridTicks && song.tickToSec ? song.timing.gridTicks : 0;
     for (const part of song.parts) {
       if (!part.enabled) continue;
       for (const n of part.notes) {
@@ -281,23 +328,28 @@
           }
         }
         if (click < 0 || click > 24) { folded++; while (click < 0) click += 12; while (click > 24) click -= 12; }
-        raw.push({ rt: Math.round(n.t * 10 * factor), inst, click, vel: n.vel || 100, part: part.id });
+        let t = n.t;
+        if (o.quantize && grid && n.tk != null) t = song.tickToSec(Math.round(n.tk / grid) * grid);
+        const exact = t * 10 * factor;
+        raw.push({ rt: Math.round(exact), off: Math.abs(exact - Math.round(exact)), inst, click, vel: n.vel || 100, part: part.id });
       }
     }
-    if (!raw.length) return { slots: [], folded, swapped, totalNotes: 0 };
+    if (!raw.length) return { slots: [], folded, swapped, totalNotes: 0, offTick: 0, maxOff: 0, merged: 0 };
     raw.sort((a, b) => a.rt - b.rt);
     const t0 = raw[0].rt;
     const slots = [];
-    let cur = null;
+    let cur = null, merged = 0, offTick = 0, maxOff = 0;
     for (const r of raw) {
+      if (r.off > 0.02) { offTick++; maxOff = Math.max(maxOff, r.off); }
       const rt = r.rt - t0;
       if (!cur || cur.rt !== rt) { cur = { rt, notes: [], map: new Map() }; slots.push(cur); }
       const k = r.inst + ':' + r.click;
       const ex = cur.map.get(k);
-      if (ex) { if (r.vel > ex.vel) ex.vel = r.vel; } else { const nn = { inst: r.inst, click: r.click, vel: r.vel, part: r.part }; cur.map.set(k, nn); cur.notes.push(nn); }
+      if (ex) { merged++; if (r.vel > ex.vel) ex.vel = r.vel; } else { const nn = { inst: r.inst, click: r.click, vel: r.vel, part: r.part }; cur.map.set(k, nn); cur.notes.push(nn); }
     }
     slots.forEach((s) => delete s.map);
-    return { slots, folded, swapped, totalNotes: raw.length };
+    // offTick: notes that don't land on a redstone tick and get rounded (by up to maxOff × 0.1 s); merged: notes that collapsed into one
+    return { slots, folded, swapped, totalNotes: raw.length, offTick, maxOff: maxOff / 10, merged };
   }
 
   function lanesNeeded(notes, top) {
@@ -970,6 +1022,6 @@
     return writeNbt('Schematic', v);
   }
 
-  const api = { INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
+  const api = { INST, INST_ORDER, GM_FAMILY, parseMidi, parseNbs, analyzeTiming, bestOctave, outOfRangeCount, buildSlots, lanesNeeded, assignSlot, layout, autoLayout, packRows, geomInfo, simulate, verify, toLitematic, toSchem, stateString, FLOOR, LINE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NB = api;
 })(typeof window !== 'undefined' ? window : globalThis);
