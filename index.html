@@ -282,6 +282,15 @@
   }
 
   // ---------------------------------------------------------------- MIDI parser
+  // Text in a MIDI file has no fixed encoding: most programs now write UTF-8 (needed for Vietnamese names),
+  // older ones Latin-1. Use UTF-8 when the bytes are valid UTF-8, else read one byte per character.
+  function midiText(bytes) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); } catch (e) { /* not UTF-8 */ }
+    let s = '';
+    for (const b of bytes) s += String.fromCharCode(b);
+    return s;
+  }
+
   function parseMidi(buf) {
     const d = new DataView(buf);
     let p = 0;
@@ -319,7 +328,7 @@
         if (status === 0xff) {
           const type = u8(); const l = vlq();
           if (type === 0x51 && l === 3) tempos.push({ tick, us: (d.getUint8(p) << 16) | (d.getUint8(p + 1) << 8) | d.getUint8(p + 2) });
-          if (type === 0x03 && !trackNames[t]) { let s = ''; for (let i = 0; i < l; i++) s += String.fromCharCode(d.getUint8(p + i)); trackNames[t] = s.trim(); }
+          if (type === 0x03 && !trackNames[t]) trackNames[t] = midiText(new Uint8Array(buf, p, Math.min(l, d.byteLength - p))).trim();
           p += l; status = 0;
           if (type === 0x2f) { p = end; }
         } else if (status === 0xf0 || status === 0xf7) {
